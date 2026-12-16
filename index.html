@@ -241,7 +241,7 @@ header {
 .panel { overflow:hidden }
 .tabs {
     display:grid;
-    grid-template-columns:repeat(4,1fr);
+    grid-template-columns:repeat(5,minmax(0,1fr));
     background:#fbf9fd;
     border-bottom:1px solid var(--border);
 }
@@ -298,7 +298,7 @@ header {
     color:var(--ink);
     text-align:left;
 }
-.layout-choice:last-child { grid-column:1/-1; }
+.layout-choice:last-child { grid-column:auto; }
 .layout-choice.active {
     border-color:var(--purple);
     background:#f7f1ff;
@@ -353,6 +353,21 @@ header {
 .diagram-minimal .mini-photo { top:3px; right:3px; width:6px; height:6px; }
 .diagram-minimal .mini-title { top:4px; left:3px; right:11px; height:4px; }
 .diagram-minimal .mini-cal { top:12px; left:3px; right:3px; bottom:3px; }
+.diagram-full { background:linear-gradient(155deg,#c7a7ec,#fff1cd); }
+.diagram-full .mini-photo { left:0; top:0; right:0; bottom:0; border-radius:0; opacity:.55; }
+.diagram-full .mini-title { left:4px; right:4px; top:3px; height:5px; background:#f8f0ff; }
+.diagram-full .mini-cal { top:18px; left:3px; right:3px; bottom:3px; opacity:.80; }
+.bg-flow { display:grid; gap:12px; }
+.bg-thumb { width:100%; height:104px; object-fit:cover; border-radius:10px; border:1px solid var(--border); }
+.bg-range { display:grid; gap:4px; }
+.bg-range-head { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px; }
+.bg-range-head output { color:var(--deep); font-size:11px; font-weight:700; }
+.bg-range input[type=range] { display:block; width:100%; padding:0; accent-color:var(--purple); cursor:pointer; }
+.bg-color-control { display:flex; align-items:center; gap:9px; }
+.bg-color-control input[type=color] { width:60px; min-height:42px; padding:3px; cursor:pointer; }
+.bg-photo-tools { display:grid; gap:11px; }
+.bg-scope-status { padding:7px 10px; border-radius:7px; color:var(--deep); background:#f2ebff; font-size:11px; line-height:1.5; }
+
 @media(max-width:360px) {
     .layout-grid { grid-template-columns:1fr; }
     .layout-choice:last-child { grid-column:auto; }
@@ -466,7 +481,7 @@ header {
         <div class="brand-logo" aria-hidden="true"><span>31</span></div>
         <div>
             <h1>Krunid Calendar Studio</h1>
-            <p> KCS · สตูดิโอออกแบบปฏิทิน V1.1</p>
+            <p> KCS · สตูดิโอออกแบบปฏิทิน V1.2</p>
         </div>
     </div>
     <div class="top-actions">
@@ -487,6 +502,7 @@ header {
             <nav class="tabs" aria-label="เครื่องมือออกแบบ">
                 <button class="tab active" data-tab="settings"><span class="ico">⚙</span>ตั้งค่า</button>
                 <button class="tab" data-tab="photos"><span class="ico">▧</span>ภาพถ่าย</button>
+                <button class="tab" data-tab="background"><span class="ico">▨</span>พื้นหลัง</button>
                 <button class="tab" data-tab="holidays"><span class="ico">▦</span>วันสำคัญ</button>
                 <button class="tab" data-tab="tools"><span class="ico">✦</span>เครื่องมือ</button>
             </nav>
@@ -592,6 +608,73 @@ header {
                 <input type="file" id="imageInput" accept="image/*" hidden>
                 <input type="file" id="batchInput" accept="image/*" multiple hidden>
             </section>
+            <section class="controls" id="tab-background" hidden>
+                <div class="section-title"><h3>ออกแบบพื้นหลังอิสระ</h3></div>
+                <div class="bg-flow">
+                    <div class="field">
+                        <label for="bgTarget">กำหนดพื้นหลังให้</label>
+                        <select id="bgTarget">
+                            <option value="all">ทุกหน้า (ค่าเริ่มต้น)</option>
+                            <option value="annual">ปฏิทินทั้งปี</option>
+                        </select>
+                        <p class="bg-scope-status" id="bgStatus"></p>
+                    </div>
+                    <div class="field">
+                        <label for="bgType">เลือกประเภทพื้นหลัง</label>
+                        <select id="bgType"></select>
+                    </div>
+                    <img class="bg-thumb" id="bgThumb" alt="ภาพพื้นหลังที่เลือก" hidden>
+                    <div class="stack" id="bgUploadRow" hidden>
+                        <button class="btn primary" id="bgUpload"><span>↑</span><span id="bgUploadText">เลือกภาพพื้นหลังจากเครื่อง</span></button>
+                        <p class="hint">JPG, PNG หรือ WebP และภาพที่เบราว์เซอร์รองรับ ขนาดไม่เกิน 25 MB</p>
+                    </div>
+                    <input type="file" id="bgInput" accept="image/*" hidden>
+                    <div class="field" id="bgColorRow" hidden>
+                        <label for="bgColor">เลือกสีพื้นอิสระ</label>
+                        <div class="bg-color-control"><input type="color" id="bgColor" value="#f3eafd"><span class="hint">แตะเพื่อเลือกสี</span></div>
+                    </div>
+                    <div class="bg-photo-tools" id="bgPhotoOptions" hidden>
+                        <div class="field">
+                            <label for="bgFit">การจัดวางภาพ</label>
+                            <select id="bgFit">
+                                <option value="cover">เต็มแผ่น (รักษาสัดส่วน)</option>
+                                <option value="contain">แสดงภาพครบ (รักษาสัดส่วน)</option>
+                                <option value="stretch">ยืดให้พอดีกระดาษ</option>
+                            </select>
+                        </div>
+                        <div class="bg-range">
+                            <div class="bg-range-head"><label for="bg-zoom">ขยายภาพ</label><output id="bg-val-zoom">100%</output></div>
+                            <input type="range" id="bg-zoom" min="100" max="250" step="1" value="100">
+                        </div>
+                        <div class="bg-range">
+                            <div class="bg-range-head"><label for="bg-x">ตำแหน่งซ้าย–ขวา</label><output id="bg-val-x">50%</output></div>
+                            <input type="range" id="bg-x" min="0" max="100" step="1" value="50">
+                        </div>
+                        <div class="bg-range">
+                            <div class="bg-range-head"><label for="bg-y">ตำแหน่งบน–ล่าง</label><output id="bg-val-y">50%</output></div>
+                            <input type="range" id="bg-y" min="0" max="100" step="1" value="50">
+                        </div>
+                    </div>
+                    <div class="bg-photo-tools" id="bgAppearance" hidden>
+                        <div class="bg-range">
+                            <div class="bg-range-head"><label for="bg-opacity">ความชัดของพื้นหลัง</label><output id="bg-val-opacity">100%</output></div>
+                            <input type="range" id="bg-opacity" min="0" max="100" step="1" value="100">
+                        </div>
+                        <div class="bg-range">
+                            <div class="bg-range-head"><label for="bg-panel">ความทึบของตาราง / หัวเรื่อง</label><output id="bg-val-panel">84%</output></div>
+                            <input type="range" id="bg-panel" min="35" max="100" step="1" value="84">
+                            <p class="hint">ลดค่าลงเพื่อให้เห็นภาพพื้นหลังผ่านตาราง เลขวันที่ยังคงความทึบ</p>
+                        </div>
+                    </div>
+                    <div class="notice" id="bgHint" hidden></div>
+                    <div class="stack">
+                        <button class="btn" id="bgAll" hidden>ใช้พื้นหลังนี้ทุกหน้า</button>
+                        <button class="btn" id="bgReset">คืนค่าพื้นหลังส่วนกลาง</button>
+                        <button class="btn danger" id="bgClearAll">ล้างพื้นหลังทุกหน้า</button>
+                    </div>
+                    <p class="hint">เลือกแบบ “ภาพเต็มแผ่น” ในเมนูตั้งค่าเพื่อให้พื้นหลังโดดเด่นที่สุด พื้นหลังใช้ร่วมกับรูปแบบเดิมทั้ง 5 แบบได้ด้วย</p>
+                </div>
+            </section>
             <section class="controls" id="tab-holidays" hidden>
                 <div class="section-title"><h3>วันสำคัญและวันหยุด</h3></div>
                 <div class="notice">รายการตัวอย่างเป็นวันสำคัญที่กำหนดวันที่คงที่ ไม่ใช่ประกาศวันหยุดราชการครบถ้วนหรือวันหยุดชดเชย ตรวจสอบและเพิ่มวันของปีที่เลือกได้เอง</div>
@@ -684,7 +767,8 @@ const LAYOUTS = {
     banner: { name:"ภาพด้านบน", short:"แบนเนอร์เต็มแนว", description:"ขยายพื้นที่แบนเนอร์ภาพด้านบน หัวเรื่องอยู่ใต้ภาพ เหมาะกับภาพแนวนอนและโปสเตอร์" },
     side: { name:"ภาพด้านซ้าย", short:"ภาพข้างตาราง", description:"แถบภาพบุคคลและข้อความแนวตั้งด้านซ้าย ส่วนด้านขวาเป็นตารางวันที่" },
     gallery: { name:"แกลเลอรี", short:"ภาพประจำเดือนเด่น", description:"ทั้งปีแยกภาพเป็นแกลเลอรี 12 การ์ด ส่วนรายเดือนย้ายภาพเด่นไปด้านล่างตาราง" },
-    minimal: { name:"มินิมอล", short:"เน้นวันที่ขนาดใหญ่", description:"หัวปฏิทินกะทัดรัดและภาพขนาดเล็ก เพิ่มพื้นที่สำหรับตัวเลขวันที่ อ่านง่าย" }
+    minimal: { name:"มินิมอล", short:"เน้นวันที่ขนาดใหญ่", description:"หัวปฏิทินกะทัดรัดและภาพขนาดเล็ก เพิ่มพื้นที่สำหรับตัวเลขวันที่ อ่านง่าย" },
+    full: { name:"ภาพเต็มแผ่น", short:"ภาพอยู่หลังปฏิทิน", description:"ใช้ภาพพื้นหลังเต็มหน้ากระดาษ เว้นพื้นที่แสดงภาพด้านบน วางหัวเรื่องและตารางแบบโปร่งใส เลือกภาพได้ในเมนูพื้นหลัง" }
 };
 const EXAMPLE_HOLIDAYS = [
     {m:1,d:1,n:"วันขึ้นปีใหม่"},{m:4,d:6,n:"วันจักรี"},{m:4,d:13,n:"วันสงกรานต์"},
@@ -694,6 +778,393 @@ const EXAMPLE_HOLIDAYS = [
     {m:10,d:13,n:"วันนวมินทรมหาราช"},{m:10,d:23,n:"วันปิยมหาราช"},{m:12,d:5,n:"วันพ่อแห่งชาติ"},
     {m:12,d:10,n:"วันรัฐธรรมนูญ"},{m:12,d:31,n:"วันสิ้นปี"}
 ];
+/* -------------------------------------------------------
+   KCS V1.2 — ภาพพื้นหลังอิสระและพื้นหลังรายหน้า
+   ส่วนกลางเป็นค่าเริ่มต้น; ค่ารายหน้าจะแทนค่ากลางเมื่อกำหนดไว้
+------------------------------------------------------- */
+const BG_TYPES = {
+    none:"ไม่มีพื้นหลัง (ธีมเดิม)",
+    custom:"ภาพที่อัปโหลดเอง",
+    photo:"ภาพปก / ภาพประจำเดือนอัตโนมัติ",
+    cover:"ใช้ภาพปกทุกหน้า",
+    color:"สีพื้นอิสระ",
+    lavender:"Lavender — ม่วงละมุน",
+    floral:"Floral — ชมพูดอกไม้",
+    sky:"Sky — ท้องฟ้า",
+    nature:"Nature — เขียวธรรมชาติ",
+    royal:"Royal — น้ำเงินทอง"
+};
+const BG_PRESETS = {
+    lavender:{stops:["#f8efff","#d8c8f7","#f9e8f4"],lights:["#ffffff","#b29ae9","#e1c5f0"],pattern:"bokeh"},
+    floral:{stops:["#fff2f7","#f2b9cc","#fbf1df"],lights:["#fff9fc","#df7ea0","#f5d5a8"],pattern:"flower"},
+    sky:{stops:["#f6fdff","#b9dcf5","#e3f5ff"],lights:["#ffffff","#9ac9f1","#fff4d0"],pattern:"bokeh"},
+    nature:{stops:["#f5fcf6","#b8dbbc","#f4ecc7"],lights:["#ffffff","#82b992","#d5dca7"],pattern:"leaf"},
+    royal:{stops:["#182946","#314f7b","#826a4d"],lights:["#f7e4ad","#7eafd5","#d9b56e"],pattern:"sparkle"}
+};
+const backgroundPanelAlpha=new WeakMap();
+let editingBackgroundTarget="all";
+let backgroundUploadTarget="all";
+
+function defaultBackground() {
+    return {
+        type:"none",
+        image:"",
+        color:"#f3eafd",
+        fit:"cover",
+        opacity:100,
+        panel:84,
+        zoom:100,
+        x:50,
+        y:50
+    };
+}
+function allowedBackgroundImage(value) {
+    return typeof value==="string"&&(
+        value===""||
+        /^builtin:(cover|[1-9]|1[0-2])$/.test(value)||
+        /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value)&&value.length<12000000
+    );
+}
+function boundedSetting(value,min,max,fallback) {
+    const n=Number(value);
+    return Number.isFinite(n)?clamp(Math.round(n),min,max):fallback;
+}
+function validateBackground(raw) {
+    const bg=defaultBackground();
+    if(!raw||typeof raw!=="object"||Array.isArray(raw)) return bg;
+    if(Object.hasOwn(BG_TYPES,raw.type)) bg.type=raw.type;
+    if(allowedBackgroundImage(raw.image)) bg.image=raw.image;
+    if(typeof raw.color==="string"&&/^#[0-9a-f]{6}$/i.test(raw.color)) bg.color=raw.color;
+    if(["cover","contain","stretch"].includes(raw.fit)) bg.fit=raw.fit;
+    bg.opacity=boundedSetting(raw.opacity,0,100,bg.opacity);
+    bg.panel=boundedSetting(raw.panel,35,100,bg.panel);
+    bg.zoom=boundedSetting(raw.zoom,100,250,bg.zoom);
+    bg.x=boundedSetting(raw.x,0,100,bg.x);
+    bg.y=boundedSetting(raw.y,0,100,bg.y);
+    return bg;
+}
+function backgroundTargetFor(m) {
+    return m===null||m===undefined?"annual":String(m);
+}
+function activeBackgroundTarget() {
+    return backgroundTargetFor(state.mode==="month"?state.month:null);
+}
+function backgroundFor(s,m=null) {
+    const key=backgroundTargetFor(m);
+    return s.backgroundOverrides&&Object.hasOwn(s.backgroundOverrides,key)
+        ?s.backgroundOverrides[key]:(s.background||defaultBackground());
+}
+function backgroundForEdit(target=editingBackgroundTarget) {
+    if(target==="all") return state.background;
+    if(Object.hasOwn(state.backgroundOverrides,target)) return state.backgroundOverrides[target];
+    return state.background;
+}
+function setBackgroundForEdit(target,properties) {
+    const updated=validateBackground({...backgroundForEdit(target),...properties});
+    if(target==="all") state.background=updated;
+    else state.backgroundOverrides[target]=updated;
+}
+function sourceOfBackground(s,bg,m) {
+    if(bg.type==="custom") return bg.image;
+    if(bg.type==="cover") return s.images.cover;
+    if(bg.type==="photo") return s.images[m===null||m===undefined?"cover":String(m)];
+    return "";
+}
+function enableFullBackground() {
+    const key=activeBackgroundTarget();
+    const effective=backgroundFor(state,state.mode==="month"?state.month:null);
+    if(effective.type==="none") {
+        const target=Object.hasOwn(state.backgroundOverrides,key)?key:"all";
+        setBackgroundForEdit(target,{type:"photo"});
+    }
+}
+function paintPreset(ctx,preset,w,h,opacity) {
+    const base=ctx.createLinearGradient(0,0,w,h);
+    base.addColorStop(0,preset.stops[0]);
+    base.addColorStop(.56,preset.stops[1]);
+    base.addColorStop(1,preset.stops[2]);
+    ctx.save();
+    ctx.globalAlpha*=opacity;
+    ctx.fillStyle=base;
+    ctx.fillRect(0,0,w,h);
+    const unit=Math.min(w,h);
+    for(let i=0;i<11;i++) {
+        const x=w*((i*37+8)%101)/100;
+        const y=h*((i*57+15)%103)/102;
+        const r=unit*(.12+(i%3)*.07);
+        const glow=ctx.createRadialGradient(x,y,0,x,y,r);
+        glow.addColorStop(0,preset.lights[i%3]+"b0");
+        glow.addColorStop(1,preset.lights[i%3]+"00");
+        ctx.fillStyle=glow;
+        ctx.fillRect(x-r,y-r,r*2,r*2);
+    }
+    if(preset.pattern==="flower"||preset.pattern==="leaf") {
+        for(let i=0;i<16;i++) {
+            const edge=i%4;
+            const along=((i*41)%97)/96;
+            const x=edge===0?unit*.035:edge===1?w-unit*.035:w*along;
+            const y=edge===2?unit*.032:edge===3?h-unit*.032:h*along;
+            const r=unit*(.022+(i%3)*.012);
+            ctx.save();
+            ctx.translate(x,y);
+            ctx.rotate(i*.71);
+            ctx.globalAlpha*=.48;
+            if(preset.pattern==="flower") {
+                for(let petal=0;petal<5;petal++) {
+                    ctx.rotate(Math.PI*2/5);
+                    ctx.fillStyle=i%2?"#fff6f7":"#eaa1c0";
+                    ctx.beginPath();
+                    ctx.ellipse(0,-r*.75,r*.55,r*.86,0,0,Math.PI*2);
+                    ctx.fill();
+                }
+                ctx.fillStyle="#e9b967";
+                ctx.beginPath();
+                ctx.arc(0,0,r*.35,0,Math.PI*2);
+                ctx.fill();
+            } else {
+                ctx.fillStyle=i%2?"#7cae7b":"#b9cc85";
+                ctx.beginPath();
+                ctx.ellipse(0,0,r*.65,r*1.4,.65,0,Math.PI*2);
+                ctx.fill();
+                ctx.strokeStyle="#f5ffe9";
+                ctx.lineWidth=1.3;
+                ctx.beginPath();
+                ctx.moveTo(-r*.6,r);
+                ctx.lineTo(r*.6,-r);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+    }
+    if(preset.pattern==="sparkle") {
+        ctx.fillStyle="#ffe4a6";
+        for(let i=0;i<54;i++) {
+            const x=w*((i*31+5)%101)/100;
+            const y=h*((i*67+7)%103)/102;
+            const r=unit*(.0015+(i%3)*.001);
+            ctx.beginPath();
+            ctx.arc(x,y,r,0,Math.PI*2);
+            ctx.fill();
+        }
+    }
+    ctx.restore();
+}
+function paintBackgroundLayer(ctx,s,bg,img,w,h) {
+    // Start with the normal paper tone. Low ink always wins over backgrounds.
+    ctx.fillStyle=s.lowInk?"#fff":THEMES[s.theme].page;
+    ctx.fillRect(0,0,w,h);
+    if(s.lowInk||bg.type==="none") return false;
+    const opacity=bg.opacity/100;
+    if(bg.type==="color") {
+        ctx.save();
+        ctx.globalAlpha*=opacity;
+        ctx.fillStyle=bg.color;
+        ctx.fillRect(0,0,w,h);
+        ctx.restore();
+        return true;
+    }
+    if(Object.hasOwn(BG_PRESETS,bg.type)) {
+        paintPreset(ctx,BG_PRESETS[bg.type],w,h,opacity);
+        return true;
+    }
+    // Upload, monthly photo, or cover. Preserve aspect ratio unless stretch is selected.
+    if(!img) return false;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0,0,w,h);
+    ctx.clip();
+    ctx.globalAlpha*=opacity;
+    const zoom=bg.zoom/100;
+    let dw=w*zoom,dh=h*zoom;
+    if(bg.fit!=="stretch") {
+        const ratio=(bg.fit==="contain"?Math.min(w/img.width,h/img.height):Math.max(w/img.width,h/img.height))*zoom;
+        dw=img.width*ratio;
+        dh=img.height*ratio;
+    }
+    const dx=(w-dw)*bg.x/100;
+    const dy=(h-dh)*bg.y/100;
+    ctx.drawImage(img,dx,dy,dw,dh);
+    ctx.restore();
+    return true;
+}
+function fullBackgroundTitle(ctx,s,m,x,y,w,h) {
+    const t=THEMES[s.theme];
+    box(ctx,x,y,w,h,12,"#fff",t.accent,1.4);
+    drawLayoutTitle(ctx,s,m,x+8,y+4,w-16,h-8,true,false);
+}
+function drawBackgroundYear(ctx,s,images,w,h) {
+    const landscape=w>h*1.04;
+    const t=THEMES[s.theme];
+    const margin=landscape?20:25;
+    const gap=landscape?8:10;
+    const areaW=w-margin*2;
+    const footerH=h*.043;
+    const holiday=annualHolidayPlan(s,w,h);
+    const footY=h-margin-footerH;
+    const end=footY-(holiday.height?holiday.height+gap:0);
+    const titleH=h*.105;
+    // Uncovered area is reserved for the selected background art.
+    const gy=Math.max(margin+titleH+gap,h*(landscape?.295:.34));
+    fullBackgroundTitle(ctx,s,null,margin,margin,areaW,titleH);
+    const cols=landscape?6:4;
+    const rows=12/cols;
+    const cw=(areaW-gap*(cols-1))/cols;
+    const ch=(end-gy-gap*(rows-1))/rows;
+    for(let m=1;m<=12;m++) {
+        const x=margin+(m-1)%cols*(cw+gap);
+        const y=gy+Math.floor((m-1)/cols)*(ch+gap);
+        // The picture is already the page background; no duplicate photo thumbnails.
+        drawMinimalMonth(ctx,s,m,null,x,y,cw,ch);
+    }
+    drawAnnualHolidayBand(ctx,s,holiday,margin,footY-holiday.height,areaW);
+    const footer=[s.subtitle,s.credit].filter(Boolean).join("  •  ");
+    if(footer) {
+        box(ctx,margin,footY+3,areaW,footerH-3,6,"#fff",null);
+        label(ctx,footer,w/2,footY+footerH*.54,landscape?10:13,t.title,400,"center",areaW-10);
+    }
+}
+function drawBackgroundMonth(ctx,s,images,w,h,m) {
+    const t=THEMES[s.theme];
+    const landscape=w>h*1.04;
+    const margin=landscape?23:30;
+    const gap=11;
+    const areaW=w-margin*2;
+    const footerH=h*.05;
+    const holiday=monthlyHolidayPlan(s,m,landscape);
+    const footY=h-margin-footerH;
+    const end=footY-(holiday.height?holiday.height+gap:0);
+    const titleH=h*.115;
+    fullBackgroundTitle(ctx,s,m,margin,margin,areaW,titleH);
+    const gy=Math.max(margin+titleH+gap,h*(landscape?.33:.40));
+    drawMonthlyGrid(ctx,s,m,margin,gy,areaW,end-gy);
+    drawMonthlyHolidayBand(ctx,s,m,holiday,margin,footY-holiday.height,areaW);
+    const footer=[s.subtitle,s.credit].filter(Boolean).join("  •  ");
+    if(footer) {
+        box(ctx,margin,footY+3,areaW,footerH-3,6,"#fff",null);
+        label(ctx,footer,w/2,footY+footerH*.54,landscape?11:14,t.title,400,"center",areaW-10);
+    }
+}
+function isPhotoBackground(bg) {
+    return ["custom","cover","photo"].includes(bg.type);
+}
+function refreshBackgroundControls() {
+    const target=editingBackgroundTarget;
+    const bg=backgroundForEdit(target);
+    $("bgTarget").value=target;
+    const scoped=target!=="all";
+    const custom=scoped&&Object.hasOwn(state.backgroundOverrides,target);
+    $("bgStatus").textContent=!scoped?"ค่าเริ่มต้นสำหรับทุกหน้าที่ยังไม่กำหนดแยก":custom?"ใช้พื้นหลังที่กำหนดเฉพาะหน้านี้":"กำลังใช้พื้นหลังจากค่ากลาง";
+    $("bgType").value=bg.type;
+    $("bgFit").value=bg.fit;
+    $("bgColor").value=bg.color;
+    for(const key of ["opacity","panel","zoom","x","y"]) {
+        const el=$("bg-"+key);
+        el.value=bg[key];
+        $("bg-val-"+key).textContent=String(bg[key])+"%";
+    }
+    $("bgUploadRow").hidden=bg.type!=="custom";
+    $("bgColorRow").hidden=bg.type!=="color";
+    $("bgPhotoOptions").hidden=!isPhotoBackground(bg);
+    $("bgAppearance").hidden=bg.type==="none";
+    const page=target==="annual"?null:target==="all"?(state.mode==="month"?state.month:null):Number(target);
+    const source=sourceOfBackground(state,bg,page);
+    const sourcePreview=sourceFor(source);
+    const thumb=$("bgThumb");
+    thumb.hidden=!sourcePreview;
+    if(sourcePreview) thumb.src=sourcePreview;
+    else thumb.removeAttribute("src");
+    $("bgUploadText").textContent=bg.image?"เปลี่ยนภาพพื้นหลัง":"เลือกภาพพื้นหลังจากเครื่อง";
+    $("bgReset").textContent=scoped?"ใช้พื้นหลังจากค่ากลาง":"คืนค่าพื้นหลังส่วนกลาง";
+    $("bgAll").hidden=!scoped;
+    const hint=$("bgHint");
+    const notes=[];
+    if(state.lowInk) notes.push("โหมดประหยัดหมึกกำลังซ่อนภาพพื้นหลัง");
+    if(isPhotoBackground(bg)&&!source) notes.push("ยังไม่มีภาพสำหรับรูปแบบที่เลือก");
+    if(bg.type!=="none"&&bg.panel<65) notes.push("ตารางโปร่งใสมาก ควรตรวจสอบความชัดของวันที่");
+    hint.textContent=notes.join(" · ");
+    hint.hidden=!notes.length;
+}
+function initBackgroundEvents() {
+    for(let m=1;m<=12;m++) {
+        const option=document.createElement("option");
+        option.value=String(m);
+        option.textContent=MONTH_TH[m-1];
+        $("bgTarget").append(option);
+    }
+    for(const [key,name] of Object.entries(BG_TYPES)) {
+        const option=document.createElement("option");
+        option.value=key;
+        option.textContent=name;
+        $("bgType").append(option);
+    }
+    $("bgTarget").onchange=()=>{
+        editingBackgroundTarget=$("bgTarget").value;
+        if(editingBackgroundTarget==="annual") selectMode("year");
+        else if(editingBackgroundTarget!=="all") selectMode("month",Number(editingBackgroundTarget));
+        else refreshBackgroundControls();
+    };
+    $("bgType").onchange=()=>{
+        setBackgroundForEdit(editingBackgroundTarget,{type:$("bgType").value});
+        update();
+    };
+    $("bgFit").onchange=()=>{
+        setBackgroundForEdit(editingBackgroundTarget,{fit:$("bgFit").value});
+        update();
+    };
+    $("bgColor").oninput=()=>{
+        setBackgroundForEdit(editingBackgroundTarget,{color:$("bgColor").value});
+        update();
+    };
+    for(const key of ["opacity","panel","zoom","x","y"]) {
+        $("bg-"+key).oninput=()=>{
+            setBackgroundForEdit(editingBackgroundTarget,{[key]:Number($("bg-"+key).value)});
+            update();
+        };
+    }
+    $("bgUpload").onclick=()=>{
+        backgroundUploadTarget=editingBackgroundTarget;
+        $("bgInput").click();
+    };
+    $("bgInput").onchange=async event=>{
+        const file=event.target.files[0];
+        const target=backgroundUploadTarget;
+        if(!file) return;
+        try {
+            const image=await fileImage(file);
+            setBackgroundForEdit(target,{type:"custom",image});
+            update();
+            message("เพิ่มภาพพื้นหลังเรียบร้อย");
+        } catch(error) {
+            message(error.message,true);
+        } finally {
+            event.target.value="";
+        }
+    };
+    $("bgReset").onclick=()=>{
+        const target=editingBackgroundTarget;
+        if(target==="all") state.background=defaultBackground();
+        else delete state.backgroundOverrides[target];
+        update();
+        message(target==="all"?"คืนค่าพื้นหลังส่วนกลางแล้ว":"หน้านี้ใช้พื้นหลังส่วนกลางแล้ว");
+    };
+    $("bgAll").onclick=()=>{
+        if(!confirm("ใช้พื้นหลังนี้ทุกหน้าและแทนที่พื้นหลังเฉพาะหน้าที่ตั้งไว้หรือไม่?")) return;
+        state.background=validateBackground(backgroundForEdit());
+        state.backgroundOverrides={};
+        editingBackgroundTarget="all";
+        update();
+        message("ใช้พื้นหลังนี้กับทุกหน้าแล้ว");
+    };
+    $("bgClearAll").onclick=()=>{
+        if(!confirm("ล้างภาพพื้นหลังส่วนกลางและพื้นหลังเฉพาะทุกหน้าหรือไม่?")) return;
+        state.background=defaultBackground();
+        state.backgroundOverrides={};
+        editingBackgroundTarget="all";
+        update();
+        message("ล้างพื้นหลังทุกหน้าแล้ว");
+    };
+}
+
 function baseline() {
     return {
         year:2570,
@@ -706,6 +1177,8 @@ function baseline() {
         language:"both",
         theme:"colorful",
         layout:"classic",
+        background:defaultBackground(),
+        backgroundOverrides:{},
         thaiNumbers:false,
         showHolidays:true,
         lowInk:false,
@@ -859,6 +1332,12 @@ function validated(data) {
     if(["year","month"].includes(data.mode)) next.mode=data.mode;
     if(Object.hasOwn(THEMES,data.theme)) next.theme=data.theme;
     if(Object.hasOwn(LAYOUTS,data.layout)) next.layout=data.layout;
+    next.background=validateBackground(data.background);
+    if(data.backgroundOverrides&&typeof data.backgroundOverrides==="object") {
+        for(const key of ["annual",...Array.from({length:12},(_,i)=>String(i+1))]) {
+            if(Object.hasOwn(data.backgroundOverrides,key)) next.backgroundOverrides[key]=validateBackground(data.backgroundOverrides[key]);
+        }
+    }
     next.start=Number(data.start)===1?1:0;
     if(Number.isInteger(Number(data.month))) next.month=clamp(Number(data.month),1,12);
     for(const key of ["thaiNumbers","lowInk","showHolidays"]) if(typeof data[key]==="boolean") next[key]=data[key];
@@ -889,7 +1368,13 @@ function rounded(ctx,x,y,w,h,r) {
 }
 function box(ctx,x,y,w,h,r,fill,stroke,lineWidth=1) {
     rounded(ctx,x,y,w,h,r);
-    if(fill) {ctx.fillStyle=fill;ctx.fill();}
+    if(fill) {
+        ctx.save();
+        ctx.globalAlpha*=backgroundPanelAlpha.get(ctx)??1;
+        ctx.fillStyle=fill;
+        ctx.fill();
+        ctx.restore();
+    }
     if(stroke) {ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke();}
 }
 function label(ctx,text,x,y,size,color,weight=400,align="center",maxWidth=Infinity) {
@@ -1136,7 +1621,7 @@ function drawMonthlyGrid(ctx,s,m,gx,gy,gw,gh) {
 }
 
 /* -------------------------------------------------------
-   KCS V1.1 — ตัวเลือกการจัดวางปฏิทิน 5 รูปแบบ
+   KCS V1.2 — ตัวเลือกการจัดวางปฏิทิน 5 รูปแบบ
    ใช้ข้อมูลวันที่ชุดเดียวกันสำหรับ Preview, PNG, ZIP และ Print
 ------------------------------------------------------- */
 function layoutKey(s) {
@@ -1428,6 +1913,8 @@ async function draw(canvas,s,m=null,full=false) {
     await Promise.all(keys.map(async key=>{
         images[key]=await getImage(s.images[key]);
     }));
+    const bg=backgroundFor(s,m);
+    const backgroundImage=await getImage(sourceOfBackground(s,bg,m));
     await document.fonts.ready;
     const ctx=canvas.getContext("2d");
     const ls=canvas.width/canvas.height>1.04;
@@ -1435,8 +1922,9 @@ async function draw(canvas,s,m=null,full=false) {
     const scale=canvas.width/logicalW;
     const h=canvas.height/scale;
     ctx.setTransform(scale,0,0,scale,0,0);
-    ctx.fillStyle=s.lowInk?"#fff":THEMES[s.theme].page;
-    ctx.fillRect(0,0,logicalW,h);
+    backgroundPanelAlpha.delete(ctx);
+    const backgroundActive=paintBackgroundLayer(ctx,s,bg,backgroundImage,logicalW,h);
+    if(backgroundActive) backgroundPanelAlpha.set(ctx,bg.panel/100);
     const t=THEMES[s.theme];
     ctx.strokeStyle=s.lowInk?"#d8d5db":t.accent;
     ctx.lineWidth=1.5;
@@ -1445,9 +1933,11 @@ async function draw(canvas,s,m=null,full=false) {
     const kind=layoutKey(s);
     if(m) {
         if(kind==="classic") drawMonthly(ctx,s,images,logicalW,h,m);
+        else if(kind==="full") drawBackgroundMonth(ctx,s,images,logicalW,h,m);
         else drawNewMonthLayout(ctx,s,images,logicalW,h,m,kind);
     } else {
         if(kind==="classic") drawYear(ctx,s,images,logicalW,h);
+        else if(kind==="full") drawBackgroundYear(ctx,s,images,logicalW,h);
         else drawNewYearLayout(ctx,s,images,logicalW,h,kind);
     }
 }
@@ -1496,6 +1986,7 @@ function refreshMeta() {
         button.setAttribute("aria-pressed",String(selected));
     });
     $("layoutDescription").textContent=LAYOUTS[layoutKey(state)].description;
+    refreshBackgroundControls();
     all(".photo-card").forEach(card=>card.classList.toggle("active",Number(card.dataset.month)===state.month&&state.mode==="month"));
     $("promptBox").value=buildPrompt();
 }
@@ -1518,6 +2009,7 @@ function syncFields() {
 function selectMode(mode,month=state.month) {
     state.mode=mode;
     state.month=month;
+    if(editingBackgroundTarget!=="all") editingBackgroundTarget=activeBackgroundTarget();
     update();
 }
 function setTab(tab) {
@@ -1612,9 +2104,11 @@ async function fileImage(file) {
 }
 function buildPrompt() {
     const target=state.mode==="year"?"ภาพปกและภาพบุคคล 12 เดือน":"ภาพประจำเดือน "+MONTH_TH[state.month-1];
-    return "MASTER PROMPT — KCS V1.1\nสร้าง "+target+" สำหรับปฏิทิน พ.ศ. "+state.year+" (ค.ศ. "+(state.year-543)+")\n"+
+    return "MASTER PROMPT — KCS V1.2\nสร้าง "+target+" สำหรับปฏิทิน พ.ศ. "+state.year+" (ค.ศ. "+(state.year-543)+")\n"+
         "ธีม: "+THEMES[state.theme].name+"\n"+
         "รูปแบบจัดวาง: "+LAYOUTS[layoutKey(state)].name+" — "+LAYOUTS[layoutKey(state)].description+"\n"+
+        "พื้นหลัง: "+BG_TYPES[backgroundFor(state,state.mode==="month"?state.month:null).type]+"\n"+
+        "หากสร้างภาพสำหรับใช้เป็นพื้นหลัง ให้เป็นภาพเต็มแผ่นตามสัดส่วนกระดาษ เว้นพื้นที่สำหรับข้อความและตารางวันที่ ห้ามใส่วันหรือตัวเลขปฏิทินลงภาพ\n"+
         "ใช้ภาพบุคคลที่แนบเป็นต้นแบบ รักษาเอกลักษณ์ใบหน้า ทรงผม สีผิว สัดส่วน และเครื่องแต่งกายที่สำคัญ\n"+
         "ออกแบบภาพถ่ายกึ่งศิลป์คุณภาพสูง โทนสีเข้ากับธีม แสงธรรมชาติ นุ่มนวล จัดองค์ประกอบให้บุคคลเด่น\n"+
         "จัดทำภาพแต่ละเดือนแบบแยกไฟล์ ไม่ใส่ตัวเลขปฏิทิน ไม่ใส่ข้อความ ปี วันที่ โลโก้ หรือลายน้ำ เพื่อให้ระบบจัดวันที่จริงอย่างถูกต้อง\n"+
@@ -1780,6 +2274,7 @@ window.addEventListener("afterprint",cleanPrint);
    เหตุการณ์ผู้ใช้
 ------------------------------------------------------- */
 function initEvents() {
+    initBackgroundEvents();
     for(const [key,layout] of Object.entries(LAYOUTS)) {
         const button=makeButton("","layout",key,"layout-choice");
         button.type="button";
@@ -1843,6 +2338,10 @@ function initEvents() {
         }
         if(d.layout&&Object.hasOwn(LAYOUTS,d.layout)) {
             state.layout=d.layout;
+            if(d.layout==="full") {
+                enableFullBackground();
+                setTab("background");
+            }
             update();
         }
         if(d.month) selectMode("month",Number(d.month));
@@ -1959,6 +2458,7 @@ function initEvents() {
             const next=validated(data);
             if(!confirm("เปิดโปรเจกต์นี้แทนงานปัจจุบันหรือไม่?")) return;
             state=next;
+            editingBackgroundTarget="all";
             syncFields();
             scheduleSave();
             message("เปิดโปรเจกต์แล้ว");
@@ -1979,6 +2479,7 @@ function initEvents() {
     $("resetAll").onclick=()=>{
         if(!confirm("เริ่มใหม่และแทนที่งานที่บันทึกในเครื่องหรือไม่?")) return;
         state=baseline();
+        editingBackgroundTarget="all";
         syncFields();
         scheduleSave();
         setTab("settings");
