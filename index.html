@@ -280,6 +280,83 @@ header {
 .year-row input { text-align:center; font-size:18px; font-weight:700 }
 .hint { color:var(--muted); font-size:11px; margin:0; line-height:1.6 }
 .divider { border:0; border-top:1px solid var(--border); margin:19px 0 }
+/* Layout chooser — visual arrangement independent from color themes */
+.layout-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+}
+.layout-choice {
+    display:flex;
+    align-items:center;
+    min-width:0;
+    gap:8px;
+    border:1px solid var(--border);
+    padding:9px 7px;
+    border-radius:10px;
+    background:#fff;
+    color:var(--ink);
+    text-align:left;
+}
+.layout-choice:last-child { grid-column:1/-1; }
+.layout-choice.active {
+    border-color:var(--purple);
+    background:#f7f1ff;
+    box-shadow:0 0 0 1px #a98cde;
+}
+.layout-choice:hover { background:#f7f1ff; }
+.layout-copy { min-width:0; display:grid; gap:3px; line-height:1.25; }
+.layout-copy strong { font-size:11px; }
+.layout-copy small { font-size:10px; color:var(--muted); }
+.layout-diagram {
+    position:relative;
+    display:block;
+    flex:none;
+    width:38px;
+    height:49px;
+    border:1px solid #cbbce4;
+    border-radius:5px;
+    background:#fff;
+    overflow:hidden;
+}
+.layout-diagram .mini-photo {
+    position:absolute;
+    display:block;
+    background:linear-gradient(145deg,#cea7ed,#9972d0);
+    border-radius:2px;
+}
+.layout-diagram .mini-cal {
+    position:absolute;
+    display:block;
+    border:1px solid #d9cde9;
+    border-radius:2px;
+    background:repeating-linear-gradient(0deg,transparent 0 4px,#d8cbea 4px 5px),repeating-linear-gradient(90deg,#f8f4ff 0 4px,#d8cbea 4px 5px);
+}
+.layout-diagram .mini-title {
+    position:absolute;
+    display:block;
+    background:#a382cf;
+    border-radius:2px;
+}
+.diagram-classic .mini-photo { left:3px; top:3px; width:11px; height:13px; }
+.diagram-classic .mini-title { top:4px; left:16px; right:3px; height:11px; }
+.diagram-classic .mini-cal { top:19px; left:3px; right:3px; bottom:3px; }
+.diagram-banner .mini-photo { left:3px; right:3px; top:3px; height:13px; }
+.diagram-banner .mini-title { left:5px; right:5px; top:17px; height:4px; }
+.diagram-banner .mini-cal { left:3px; right:3px; top:24px; bottom:3px; }
+.diagram-side .mini-photo { top:3px; left:3px; width:9px; height:22px; }
+.diagram-side .mini-title { top:27px; left:3px; width:9px; height:17px; }
+.diagram-side .mini-cal { top:3px; left:15px; right:3px; bottom:3px; }
+.diagram-gallery .mini-photo { left:3px; right:3px; bottom:3px; height:13px; }
+.diagram-gallery .mini-title { left:3px; right:3px; top:3px; height:5px; }
+.diagram-gallery .mini-cal { top:11px; left:3px; right:3px; bottom:19px; }
+.diagram-minimal .mini-photo { top:3px; right:3px; width:6px; height:6px; }
+.diagram-minimal .mini-title { top:4px; left:3px; right:11px; height:4px; }
+.diagram-minimal .mini-cal { top:12px; left:3px; right:3px; bottom:3px; }
+@media(max-width:360px) {
+    .layout-grid { grid-template-columns:1fr; }
+    .layout-choice:last-child { grid-column:auto; }
+}
 .swatches { display:grid; grid-template-columns:1fr 1fr; gap:8px }
 .swatch {
     display:flex;
@@ -389,7 +466,7 @@ header {
         <div class="brand-logo" aria-hidden="true"><span>31</span></div>
         <div>
             <h1>Krunid Calendar Studio</h1>
-            <p> KCS · สตูดิโอออกแบบปฏิทิน V1.0</p>
+            <p> KCS · สตูดิโอออกแบบปฏิทิน V1.1</p>
         </div>
     </div>
     <div class="top-actions">
@@ -470,6 +547,10 @@ header {
                         </div>
                     </div>
                 </div>
+                <hr class="divider">
+                <div class="section-title"><h3>รูปแบบการจัดวาง</h3><small>ทั้งปี / รายเดือน</small></div>
+                <div class="layout-grid" id="layouts" role="group" aria-label="รูปแบบการจัดวางปฏิทิน"></div>
+                <p class="hint" style="margin-top:9px" id="layoutDescription"></p>
                 <hr class="divider">
                 <div class="section-title"><h3>เลือกธีมสี</h3></div>
                 <div class="swatches" id="themes"></div>
@@ -598,6 +679,13 @@ const THEMES = {
     nature: { name:"ธรรมชาติ", colors:["#418261","#64996b","#648d9a","#7e9b61"], primary:"#367657", accent:"#e3ca8d", page:"#f7fbf5", title:"#265b41" },
     minimal: { name:"มินิมอล", colors:["#485463","#637288","#677a7a","#536477"], primary:"#394b59", accent:"#b0bdc3", page:"#ffffff", title:"#263541" }
 };
+const LAYOUTS = {
+    classic: { name:"คลาสสิก", short:"ภาพคู่หัวปฏิทิน", description:"รูปแบบเดิม: ภาพหัวปฏิทินด้านซ้าย ข้อความด้านขวา และตารางวันที่ใต้ภาพ" },
+    banner: { name:"ภาพด้านบน", short:"แบนเนอร์เต็มแนว", description:"ขยายพื้นที่แบนเนอร์ภาพด้านบน หัวเรื่องอยู่ใต้ภาพ เหมาะกับภาพแนวนอนและโปสเตอร์" },
+    side: { name:"ภาพด้านซ้าย", short:"ภาพข้างตาราง", description:"แถบภาพบุคคลและข้อความแนวตั้งด้านซ้าย ส่วนด้านขวาเป็นตารางวันที่" },
+    gallery: { name:"แกลเลอรี", short:"ภาพประจำเดือนเด่น", description:"ทั้งปีแยกภาพเป็นแกลเลอรี 12 การ์ด ส่วนรายเดือนย้ายภาพเด่นไปด้านล่างตาราง" },
+    minimal: { name:"มินิมอล", short:"เน้นวันที่ขนาดใหญ่", description:"หัวปฏิทินกะทัดรัดและภาพขนาดเล็ก เพิ่มพื้นที่สำหรับตัวเลขวันที่ อ่านง่าย" }
+};
 const EXAMPLE_HOLIDAYS = [
     {m:1,d:1,n:"วันขึ้นปีใหม่"},{m:4,d:6,n:"วันจักรี"},{m:4,d:13,n:"วันสงกรานต์"},
     {m:4,d:14,n:"วันสงกรานต์"},{m:4,d:15,n:"วันสงกรานต์"},{m:5,d:1,n:"วันแรงงานแห่งชาติ"},
@@ -617,6 +705,7 @@ function baseline() {
         start:0,
         language:"both",
         theme:"colorful",
+        layout:"classic",
         thaiNumbers:false,
         showHolidays:true,
         lowInk:false,
@@ -769,6 +858,7 @@ function validated(data) {
     if(["both","th","en"].includes(data.language)) next.language=data.language;
     if(["year","month"].includes(data.mode)) next.mode=data.mode;
     if(Object.hasOwn(THEMES,data.theme)) next.theme=data.theme;
+    if(Object.hasOwn(LAYOUTS,data.layout)) next.layout=data.layout;
     next.start=Number(data.start)===1?1:0;
     if(Number.isInteger(Number(data.month))) next.month=clamp(Number(data.month),1,12);
     for(const key of ["thaiNumbers","lowInk","showHolidays"]) if(typeof data[key]==="boolean") next[key]=data[key];
@@ -988,43 +1078,7 @@ function drawMonthly(ctx,s,images,w,h,m) {
     const gy=headerY+headH+15;
     const gw=w-margin*2;
     const gh=h-gy-margin-footerH-listH-15;
-    const cw=gw/7;
-    const rowH=gh/7;
-    box(ctx,margin,gy,gw,gh,12,"#fff","#d8cfdc",1.5);
-    for(let c=0;c<7;c++) {
-        const dow=(c+s.start)%7;
-        const x=margin+c*cw;
-        const dayLabel=s.language==="en"?DAY_EN[dow]:DAY_TH[dow]+".";
-        box(ctx,x+1,gy+1,cw-2,rowH-2,7,s.lowInk?"#f4f4f4":color,null);
-        label(ctx,dayLabel,x+cw/2,gy+rowH*.5,Math.min(cw*.35,rowH*.53),s.lowInk?color:"#fff",700);
-        if(c>0) {
-            ctx.strokeStyle="#dfd8e4";
-            ctx.lineWidth=1;
-            ctx.beginPath();
-            ctx.moveTo(x,gy+rowH);
-            ctx.lineTo(x,gy+gh);
-            ctx.stroke();
-        }
-    }
-    for(let r=1;r<7;r++) {
-        ctx.strokeStyle="#e0d9e6";
-        ctx.beginPath();
-        ctx.moveTo(margin,gy+r*rowH);
-        ctx.lineTo(margin+gw,gy+r*rowH);
-        ctx.stroke();
-    }
-    calendar(s.year,m,s.start).forEach((day,i)=>{
-        if(!day) return;
-        const c=i%7;
-        const r=Math.floor(i/7);
-        const dow=(c+s.start)%7;
-        const holiday=holidayFor(s,m,day);
-        const x=margin+c*cw;
-        const y=gy+(r+1)*rowH;
-        if(holiday.length&&!s.lowInk) box(ctx,x+2,y+2,cw-4,rowH-4,5,"#fff0ee",null);
-        label(ctx,num(day,s),x+cw/2,y+rowH*(holiday.length?.36:.5),Math.min(cw*.40,rowH*.53),dow===0||holiday.length?"#c12e42":dow===6?"#53618e":"#292538",700);
-        if(holiday.length) cutText(ctx,holiday[0].n,x+cw/2,y+rowH*.80,Math.min(cw*.105,rowH*.18),"#a03849",400,"center",cw-7);
-    });
+    drawMonthlyGrid(ctx,s,m,margin,gy,gw,gh);
     if(list.length) {
         const ly=gy+gh+9;
         box(ctx,margin,ly,gw,listH,8,s.lowInk?"#fff":"#fff7ec",t.accent,1);
@@ -1040,6 +1094,331 @@ function drawMonthly(ctx,s,images,w,h,m) {
         label(ctx,footer,w/2,h-margin-footerH*.20,landscape?11:14,t.title,400,"center",gw);
     }
 }
+function drawMonthlyGrid(ctx,s,m,gx,gy,gw,gh) {
+    const color=monthColor(s,m);
+    const cw=gw/7;
+    const rowH=gh/7;
+    box(ctx,gx,gy,gw,gh,12,"#fff","#d8cfdc",1.5);
+    for(let c=0;c<7;c++) {
+        const dow=(c+s.start)%7;
+        const x=gx+c*cw;
+        const dayLabel=s.language==="en"?DAY_EN[dow]:DAY_TH[dow]+".";
+        box(ctx,x+1,gy+1,cw-2,rowH-2,7,s.lowInk?"#f4f4f4":color,null);
+        label(ctx,dayLabel,x+cw/2,gy+rowH*.5,Math.min(cw*.35,rowH*.53),s.lowInk?color:"#fff",700);
+        if(c>0) {
+            ctx.strokeStyle="#dfd8e4";
+            ctx.lineWidth=1;
+            ctx.beginPath();
+            ctx.moveTo(x,gy+rowH);
+            ctx.lineTo(x,gy+gh);
+            ctx.stroke();
+        }
+    }
+    for(let r=1;r<7;r++) {
+        ctx.strokeStyle="#e0d9e6";
+        ctx.beginPath();
+        ctx.moveTo(gx,gy+r*rowH);
+        ctx.lineTo(gx+gw,gy+r*rowH);
+        ctx.stroke();
+    }
+    calendar(s.year,m,s.start).forEach((day,i)=>{
+        if(!day) return;
+        const c=i%7;
+        const r=Math.floor(i/7);
+        const dow=(c+s.start)%7;
+        const holiday=holidayFor(s,m,day);
+        const x=gx+c*cw;
+        const y=gy+(r+1)*rowH;
+        if(holiday.length&&!s.lowInk) box(ctx,x+2,y+2,cw-4,rowH-4,5,"#fff0ee",null);
+        label(ctx,num(day,s),x+cw/2,y+rowH*(holiday.length?.36:.5),Math.min(cw*.40,rowH*.53),dow===0||holiday.length?"#c12e42":dow===6?"#53618e":"#292538",700);
+        if(holiday.length) cutText(ctx,holiday[0].n,x+cw/2,y+rowH*.80,Math.min(cw*.105,rowH*.18),"#a03849",400,"center",cw-7);
+    });
+}
+
+/* -------------------------------------------------------
+   KCS V1.1 — ตัวเลือกการจัดวางปฏิทิน 5 รูปแบบ
+   ใช้ข้อมูลวันที่ชุดเดียวกันสำหรับ Preview, PNG, ZIP และ Print
+------------------------------------------------------- */
+function layoutKey(s) {
+    return Object.hasOwn(LAYOUTS,s.layout) ? s.layout : "classic";
+}
+function yearText(s) {
+    return s.language==="en" ? num(s.year-543,s) : "พ.ศ. "+num(s.year,s);
+}
+function greetingText(s) {
+    return s.greeting.trim() ? s.greeting+" "+num(s.language==="en"?s.year-543:s.year,s) : "";
+}
+function containPhoto(ctx,img,x,y,w,h,r,fill,backdrop=false) {
+    box(ctx,x,y,w,h,r,fill,null);
+    if(!img||w<=0||h<=0) return;
+    const ratio=Math.min(w/img.width,h/img.height);
+    const dw=img.width*ratio;
+    const dh=img.height*ratio;
+    ctx.save();
+    rounded(ctx,x,y,w,h,r);
+    ctx.clip();
+    if(backdrop) {
+        ctx.save();
+        ctx.globalAlpha=.24;
+        drawPhoto(ctx,img,x,y,w,h,0);
+        ctx.restore();
+    }
+    ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+    ctx.restore();
+}
+function drawLayoutTitle(ctx,s,m,x,y,w,h,compact=false,white=false) {
+    const t=THEMES[s.theme];
+    const color=m?monthColor(s,m):t.primary;
+    const title=m?monthName(m,s)+" "+yearText(s):(s.language==="en"?"CALENDAR "+yearText(s):"ปฏิทิน "+yearText(s));
+    const fg=white?"#fff":t.title;
+    const second=white?"#fff":color;
+    const both=s.language==="both";
+    const english=m?MONTH_EN[m-1]+" "+num(s.year-543,s):"CALENDAR "+num(s.year-543,s);
+    const titleSize=Math.min(w*.13,h*(compact?.37:.30));
+    label(ctx,title,x+w/2,y+h*.27,titleSize,fg,700,"center",w*.94);
+    if(both) label(ctx,english,x+w/2,y+h*.54,Math.min(w*.055,h*.18),second,400,"center",w*.93);
+    label(ctx,greetingText(s),x+w/2,y+h*(both?.80:.70),Math.min(w*.07,h*.20),second,700,"center",w*.94);
+}
+function drawTopBanner(ctx,s,m,img,x,y,w,h) {
+    const t=THEMES[s.theme];
+    const color=m?monthColor(s,m):t.primary;
+    const imageH=img?h*.66:0;
+    const textH=h-imageH;
+    box(ctx,x,y,w,h,15,s.lowInk?"#fff":color,t.accent,1.5);
+    if(img) {
+        const photoFill=s.lowInk?"#fff":color;
+        containPhoto(ctx,img,x+2,y+2,w-4,imageH-2,12,photoFill,!s.lowInk);
+        if(!s.lowInk) {
+            const side=Math.max(0,(w-img.width*Math.min((w-4)/img.width,(imageH-2)/img.height))/2-2);
+            if(side>24) {
+                accents(ctx,x+5,y+3,side-8,imageH-5,t.accent,"#fff");
+                accents(ctx,x+w-side+4,y+3,side-9,imageH-5,t.accent,"#fff");
+            }
+        }
+    }
+    drawLayoutTitle(ctx,s,m,x+4,y+imageH,w-8,textH,true,!s.lowInk);
+}
+function drawSidePanel(ctx,s,m,img,x,y,w,h) {
+    const t=THEMES[s.theme];
+    const color=m?monthColor(s,m):t.primary;
+    const photoH=img?Math.min(h*.55,w*1.60):0;
+    box(ctx,x,y,w,h,15,s.lowInk?"#fff":color,t.accent,1.5);
+    if(img) containPhoto(ctx,img,x+5,y+5,w-10,photoH-5,10,s.lowInk?"#fff":color,!s.lowInk);
+    const top=y+photoH;
+    const remaining=h-photoH;
+    const fg=s.lowInk?t.title:"#fff";
+    const accent=s.lowInk?color:t.accent;
+    label(ctx,m?monthName(m,s):(s.language==="en"?"CALENDAR":"ปฏิทิน"),x+w/2,top+remaining*.19,Math.min(w*.15,remaining*.20),fg,700,"center",w*.90);
+    label(ctx,yearText(s),x+w/2,top+remaining*.37,Math.min(w*.18,remaining*.20),accent,700,"center",w*.91);
+    if(s.language==="both") label(ctx,m?MONTH_EN[m-1]+" "+num(s.year-543,s):"ค.ศ. "+num(s.year-543,s),x+w/2,top+remaining*.52,Math.min(w*.066,remaining*.09),fg,400,"center",w*.90);
+    label(ctx,greetingText(s),x+w/2,top+remaining*.70,Math.min(w*.085,remaining*.12),fg,700,"center",w*.91);
+    label(ctx,s.subtitle,x+w/2,top+remaining*.86,Math.min(w*.06,remaining*.085),fg,400,"center",w*.90);
+}
+function drawCompactHeader(ctx,s,m,img,x,y,w,h,plain=false) {
+    const t=THEMES[s.theme];
+    const color=m?monthColor(s,m):t.primary;
+    const noFill=s.lowInk||plain;
+    box(ctx,x,y,w,h,11,noFill?"#fff":color,t.accent,1.5);
+    const pw=img?Math.min(w*.16,h*1.05):0;
+    if(img) containPhoto(ctx,img,x+w-pw-4,y+4,pw,h-8,7,noFill?"#fdf9fd":color);
+    const contentW=w-pw-12;
+    const fg=noFill?t.title:"#fff";
+    const title=m?monthName(m,s)+" "+yearText(s):(s.language==="en"?"CALENDAR "+yearText(s):"ปฏิทิน "+yearText(s));
+    label(ctx,title,x+12,y+h*.27,Math.min(contentW*.105,h*.35),fg,700,"left",contentW-12);
+    if(s.language==="both") {
+        const english=m?MONTH_EN[m-1]+" "+num(s.year-543,s):"CALENDAR "+num(s.year-543,s);
+        label(ctx,english,x+12,y+h*.53,Math.min(contentW*.05,h*.17),noFill?color:"#fff",400,"left",contentW-12);
+    }
+    label(ctx,greetingText(s),x+12,y+h*.80,Math.min(contentW*.068,h*.20),noFill?color:"#fff",700,"left",contentW-12);
+}
+/* ช่องเดือนแบบ Gallery ใช้พื้นที่ภาพด้านบนและหัวเดือนแยกบรรทัด */
+function drawGalleryMonth(ctx,s,m,img,x,y,w,h) {
+    const color=monthColor(s,m);
+    const photoH=img?h*.30:0;
+    const titleH=h*.16;
+    const t=THEMES[s.theme];
+    box(ctx,x,y,w,h,9,"#fff",s.lowInk?"#dad6dd":"#e9dfeb",1.2);
+    if(img) containPhoto(ctx,img,x+2,y+2,w-4,photoH-2,6,s.lowInk?"#fff":color,!s.lowInk);
+    const ty=y+photoH;
+    box(ctx,x+2,ty+1,w-4,titleH-2,5,s.lowInk?"#f7f6f7":color,null);
+    const fg=s.lowInk?color:"#fff";
+    const title=monthName(m,s)+" "+num(s.language==="en"?s.year-543:s.year,s);
+    label(ctx,title,x+w/2,ty+titleH*(s.language==="both"?.32:.50),Math.min(w*.092,titleH*.47),fg,700,"center",w-9);
+    if(s.language==="both") label(ctx,MONTH_EN[m-1]+" "+num(s.year-543,s),x+w/2,ty+titleH*.76,Math.min(w*.064,titleH*.29),fg,400,"center",w-9);
+    drawSmallDateGrid(ctx,s,m,x+4,ty+titleH+3,w-8,h-photoH-titleH-7);
+}
+function drawMinimalMonth(ctx,s,m,img,x,y,w,h) {
+    const color=monthColor(s,m);
+    const head=h*.21;
+    box(ctx,x,y,w,h,7,"#fff","#dfd8e4",1);
+    box(ctx,x+3,y+3,w-6,head-2,5,s.lowInk?"#fff":"#f5f1f7",null);
+    const iw=img?Math.min(w*.20,head-5):0;
+    if(img) containPhoto(ctx,img,x+w-iw-4,y+4,iw,head-4,4,"#fff");
+    const tw=w-iw-14;
+    label(ctx,monthName(m,s),x+7,y+head*(s.language==="both"?.36:.50),Math.min(tw*.13,head*.43),color,700,"left",tw);
+    if(s.language==="both") label(ctx,MONTH_EN[m-1]+" "+num(s.year-543,s),x+7,y+head*.78,Math.min(tw*.082,head*.24),"#63586b",400,"left",tw);
+    drawSmallDateGrid(ctx,s,m,x+4,y+head+5,w-8,h-head-9);
+}
+function drawSmallDateGrid(ctx,s,m,x,y,w,h) {
+    const cw=w/7;
+    const ch=h/7;
+    for(let c=0;c<7;c++) {
+        const dow=(c+s.start)%7;
+        const dayLabel=s.language==="en"?DAY_EN[dow]:DAY_TH[dow];
+        label(ctx,dayLabel,x+(c+.5)*cw,y+ch*.5,Math.min(cw*.58,ch*.65),dow===0?"#ba333d":"#4b4054",700,"center",cw*.94);
+    }
+    ctx.strokeStyle="#e9dfea";
+    ctx.lineWidth=.8;
+    ctx.beginPath();
+    ctx.moveTo(x,y+ch);
+    ctx.lineTo(x+w,y+ch);
+    ctx.stroke();
+    calendar(s.year,m,s.start).forEach((d,i)=>{
+        if(!d) return;
+        const c=i%7;
+        const dow=(c+s.start)%7;
+        const holiday=holidayFor(s,m,d).length>0;
+        const xx=x+(c+.5)*cw;
+        const yy=y+(Math.floor(i/7)+1.5)*ch;
+        if(holiday&&!s.lowInk) box(ctx,xx-cw*.41,yy-ch*.42,cw*.82,ch*.84,3,"#ffe9e9",null);
+        label(ctx,num(d,s),xx,yy,Math.min(cw*.70,ch*.76),dow===0||holiday?"#c12e42":dow===6?"#53618e":"#292538",700);
+    });
+}
+function annualHolidayPlan(s,w,h) {
+    const landscape=w>h*1.04;
+    const items=s.showHolidays?s.holidays.filter(item=>item.d<=daysInMonth(s.year,item.m)).sort((a,b)=>a.m-b.m||a.d-b.d):[];
+    const cols=landscape?4:3;
+    const shown=items.slice(0,cols*6);
+    const rows=shown.length?Math.ceil(shown.length/cols):0;
+    const line=landscape?13:16;
+    return {items,shown,cols,rows,line,height:rows?line*(rows+1)+12:0};
+}
+function drawAnnualHolidayBand(ctx,s,plan,x,y,w) {
+    if(!plan.height) return;
+    const t=THEMES[s.theme];
+    box(ctx,x,y,w,plan.height,8,s.lowInk?"#fff":"#fff7ed",t.accent,1);
+    const title=s.language==="en"?"Selected special dates":"วันสำคัญที่บันทึกไว้";
+    label(ctx,title+(plan.shown.length<plan.items.length?(s.language==="en"?" (partial)":" (บางส่วน)"):""),x+10,y+11,plan.line*.83,t.title,700,"left",w-20);
+    const cw=(w-20)/plan.cols;
+    plan.shown.forEach((item,i)=>{
+        const col=Math.floor(i/plan.rows);
+        const row=i%plan.rows;
+        const month=s.language==="en"?MONTH_EN[item.m-1].slice(0,3):MONTH_SHORT[item.m-1];
+        cutText(ctx,num(item.d,s)+" "+month+" · "+item.n,x+10+col*cw,y+plan.line*(row+1.65),plan.line*.68,"#584552",400,"left",cw-6);
+    });
+}
+function drawNewYearLayout(ctx,s,images,w,h,kind) {
+    const t=THEMES[s.theme];
+    const landscape=w>h*1.04;
+    const margin=landscape?20:25;
+    const gap=landscape?8:10;
+    const areaW=w-margin*2;
+    const footerH=h*.045;
+    const holidays=annualHolidayPlan(s,w,h);
+    const footY=h-margin-footerH;
+    const gridEnd=footY-(holidays.height?holidays.height+gap:0);
+    let gx=margin,gy=margin,gw=areaW,gh=gridEnd-margin;
+    let cols=landscape?6:4;
+    if(kind==="banner") {
+        const headH=h*(landscape?.27:.29);
+        drawTopBanner(ctx,s,null,images.cover,margin,margin,areaW,headH);
+        gy=margin+headH+gap;
+        gh=gridEnd-gy;
+    } else if(kind==="side") {
+        const panelW=areaW*(landscape?.25:.245);
+        drawSidePanel(ctx,s,null,images.cover,margin,margin,panelW,gridEnd-margin);
+        gx=margin+panelW+gap;
+        gw=areaW-panelW-gap;
+        cols=landscape?4:3;
+    } else if(kind==="gallery") {
+        const headH=h*.115;
+        drawCompactHeader(ctx,s,null,images.cover,margin,margin,areaW,headH,false);
+        gy=margin+headH+gap;
+        gh=gridEnd-gy;
+        cols=landscape||w/h>.90?4:3;
+    } else {
+        const headH=h*.115;
+        drawCompactHeader(ctx,s,null,images.cover,margin,margin,areaW,headH,true);
+        gy=margin+headH+gap;
+        gh=gridEnd-gy;
+    }
+    const rows=12/cols;
+    const cw=(gw-gap*(cols-1))/cols;
+    const ch=(gh-gap*(rows-1))/rows;
+    for(let m=1;m<=12;m++) {
+        const x=gx+((m-1)%cols)*(cw+gap);
+        const y=gy+Math.floor((m-1)/cols)*(ch+gap);
+        if(kind==="gallery") drawGalleryMonth(ctx,s,m,images[m],x,y,cw,ch);
+        else if(kind==="minimal") drawMinimalMonth(ctx,s,m,images[m],x,y,cw,ch);
+        else drawYearMonth(ctx,s,m,images[m],x,y,cw,ch);
+    }
+    drawAnnualHolidayBand(ctx,s,holidays,margin,footY-holidays.height,areaW);
+    const footer=[s.subtitle,s.credit].filter(Boolean).join("  •  ");
+    if(footer) label(ctx,footer,w/2,h-margin-footerH*.38,landscape?10:13,t.title,400,"center",areaW);
+}
+function monthlyHolidayPlan(s,m,landscape) {
+    const list=s.showHolidays?s.holidays.filter(item=>item.m===m&&item.d<=daysInMonth(s.year,m)).sort((a,b)=>a.d-b.d):[];
+    const line=landscape?14:19;
+    const shown=list.slice(0,8);
+    return {list,shown,line,height:shown.length?(landscape?30:42)+Math.ceil(shown.length/2)*line:0};
+}
+function drawMonthlyHolidayBand(ctx,s,m,plan,x,y,w) {
+    if(!plan.height) return;
+    const t=THEMES[s.theme];
+    box(ctx,x,y,w,plan.height,8,s.lowInk?"#fff":"#fff7ec",t.accent,1);
+    const title=s.language==="en"?"Selected special dates":"วันสำคัญประจำเดือน";
+    label(ctx,title+(plan.list.length>8?(s.language==="en"?" (partial)":" (บางส่วน)"):""),x+10,y+14,Math.min(16,plan.line*.86),t.title,700,"left",w-20);
+    plan.shown.forEach((item,i)=>{
+        const col=i%2;
+        const row=Math.floor(i/2);
+        const month=s.language==="en"?MONTH_EN[m-1].slice(0,3):MONTH_SHORT[m-1];
+        cutText(ctx,num(item.d,s)+" "+month+" · "+item.n,x+10+col*(w-20)/2,y+29+row*plan.line,Math.min(13,plan.line*.70),"#584552",400,"left",(w-20)/2-8);
+    });
+}
+function drawNewMonthLayout(ctx,s,images,w,h,m,kind) {
+    const t=THEMES[s.theme];
+    const landscape=w>h*1.04;
+    const margin=landscape?23:30;
+    const gap=12;
+    const areaW=w-margin*2;
+    const footerH=h*.052;
+    const holidays=monthlyHolidayPlan(s,m,landscape);
+    const footY=h-margin-footerH;
+    const end=footY-(holidays.height?holidays.height+gap:0);
+    const img=images[m];
+    let gx=margin,gy=margin,gw=areaW,gh=end-margin;
+    if(kind==="banner") {
+        const headH=h*(landscape?.30:.37);
+        drawTopBanner(ctx,s,m,img,margin,margin,areaW,headH);
+        gy=margin+headH+gap;
+        gh=end-gy;
+    } else if(kind==="side") {
+        const panelW=areaW*(landscape?.31:.32);
+        drawSidePanel(ctx,s,m,img,margin,margin,panelW,end-margin);
+        gx=margin+panelW+gap;
+        gw=areaW-panelW-gap;
+    } else if(kind==="gallery") {
+        const headH=h*.11;
+        drawCompactHeader(ctx,s,m,null,margin,margin,areaW,headH,false);
+        gy=margin+headH+gap;
+        if(img) {
+            const photoH=Math.min(h*(landscape?.23:.27),(end-gy)*.32);
+            const photoY=end-photoH;
+            containPhoto(ctx,img,margin,photoY,areaW,photoH,12,s.lowInk?"#fff":monthColor(s,m),!s.lowInk);
+            gh=photoY-gap-gy;
+        } else gh=end-gy;
+    } else {
+        const headH=h*.13;
+        drawCompactHeader(ctx,s,m,img,margin,margin,areaW,headH,true);
+        gy=margin+headH+gap;
+        gh=end-gy;
+    }
+    drawMonthlyGrid(ctx,s,m,gx,gy,gw,gh);
+    drawMonthlyHolidayBand(ctx,s,m,holidays,margin,footY-holidays.height,areaW);
+    const footer=[s.subtitle,s.credit].filter(Boolean).join("  •  ");
+    if(footer) label(ctx,footer,w/2,h-margin-footerH*.33,landscape?11:14,t.title,400,"center",areaW);
+}
+
 async function draw(canvas,s,m=null,full=false) {
     const dimensions=paper(s,full);
     canvas.width=dimensions[0];
@@ -1063,8 +1442,14 @@ async function draw(canvas,s,m=null,full=false) {
     ctx.lineWidth=1.5;
     rounded(ctx,9,9,logicalW-18,h-18,11);
     ctx.stroke();
-    if(m) drawMonthly(ctx,s,images,logicalW,h,m);
-    else drawYear(ctx,s,images,logicalW,h);
+    const kind=layoutKey(s);
+    if(m) {
+        if(kind==="classic") drawMonthly(ctx,s,images,logicalW,h,m);
+        else drawNewMonthLayout(ctx,s,images,logicalW,h,m,kind);
+    } else {
+        if(kind==="classic") drawYear(ctx,s,images,logicalW,h);
+        else drawNewYearLayout(ctx,s,images,logicalW,h,kind);
+    }
 }
 async function render() {
     const version=++renderVersion;
@@ -1097,7 +1482,7 @@ function refreshMeta() {
     $("yearHelp").textContent="ค.ศ. "+(state.year-543)+" · 1 มกราคม "+DAY_LONG[dateOf(state.year,1,1).getUTCDay()];
     $("previewTitle").textContent=state.mode==="year"?"ปฏิทินทั้งปี "+state.year:MONTH_TH[state.month-1]+" "+state.year;
     const dimensions=paper(state,true);
-    $("previewMeta").textContent=state.size+" · "+(state.orientation==="portrait"?"แนวตั้ง":"แนวนอน")+" · "+dimensions[0]+" × "+dimensions[1]+" px";
+    $("previewMeta").textContent=state.size+" · "+(state.orientation==="portrait"?"แนวตั้ง":"แนวนอน")+" · "+dimensions[0]+" × "+dimensions[1]+" px · "+LAYOUTS[layoutKey(state)].name;
     const m=state.mode==="month"?state.month:1;
     $("dateCheck").textContent="วันที่ 1 "+MONTH_TH[m-1]+" "+state.year+" ตรงกับ"+DAY_LONG[dateOf(state.year,m,1).getUTCDay()];
     $("monthNav").hidden=state.mode!=="month";
@@ -1105,6 +1490,12 @@ function refreshMeta() {
     $("monthMode").classList.toggle("active",state.mode==="month");
     all("#monthNav button").forEach(button=>button.classList.toggle("active",Number(button.dataset.month)===state.month));
     all(".swatch").forEach(button=>button.classList.toggle("active",button.dataset.theme===state.theme));
+    all(".layout-choice").forEach(button=>{
+        const selected=button.dataset.layout===layoutKey(state);
+        button.classList.toggle("active",selected);
+        button.setAttribute("aria-pressed",String(selected));
+    });
+    $("layoutDescription").textContent=LAYOUTS[layoutKey(state)].description;
     all(".photo-card").forEach(card=>card.classList.toggle("active",Number(card.dataset.month)===state.month&&state.mode==="month"));
     $("promptBox").value=buildPrompt();
 }
@@ -1221,8 +1612,9 @@ async function fileImage(file) {
 }
 function buildPrompt() {
     const target=state.mode==="year"?"ภาพปกและภาพบุคคล 12 เดือน":"ภาพประจำเดือน "+MONTH_TH[state.month-1];
-    return "MASTER PROMPT — KCS V1.0\nสร้าง "+target+" สำหรับปฏิทิน พ.ศ. "+state.year+" (ค.ศ. "+(state.year-543)+")\n"+
+    return "MASTER PROMPT — KCS V1.1\nสร้าง "+target+" สำหรับปฏิทิน พ.ศ. "+state.year+" (ค.ศ. "+(state.year-543)+")\n"+
         "ธีม: "+THEMES[state.theme].name+"\n"+
+        "รูปแบบจัดวาง: "+LAYOUTS[layoutKey(state)].name+" — "+LAYOUTS[layoutKey(state)].description+"\n"+
         "ใช้ภาพบุคคลที่แนบเป็นต้นแบบ รักษาเอกลักษณ์ใบหน้า ทรงผม สีผิว สัดส่วน และเครื่องแต่งกายที่สำคัญ\n"+
         "ออกแบบภาพถ่ายกึ่งศิลป์คุณภาพสูง โทนสีเข้ากับธีม แสงธรรมชาติ นุ่มนวล จัดองค์ประกอบให้บุคคลเด่น\n"+
         "จัดทำภาพแต่ละเดือนแบบแยกไฟล์ ไม่ใส่ตัวเลขปฏิทิน ไม่ใส่ข้อความ ปี วันที่ โลโก้ หรือลายน้ำ เพื่อให้ระบบจัดวันที่จริงอย่างถูกต้อง\n"+
@@ -1388,6 +1780,28 @@ window.addEventListener("afterprint",cleanPrint);
    เหตุการณ์ผู้ใช้
 ------------------------------------------------------- */
 function initEvents() {
+    for(const [key,layout] of Object.entries(LAYOUTS)) {
+        const button=makeButton("","layout",key,"layout-choice");
+        button.type="button";
+        button.title=layout.description;
+        const diagram=document.createElement("span");
+        diagram.className="layout-diagram diagram-"+key;
+        diagram.setAttribute("aria-hidden","true");
+        for(const className of ["mini-photo","mini-title","mini-cal"]) {
+            const shape=document.createElement("span");
+            shape.className=className;
+            diagram.append(shape);
+        }
+        const copy=document.createElement("span");
+        copy.className="layout-copy";
+        const name=document.createElement("strong");
+        name.textContent=layout.name;
+        const short=document.createElement("small");
+        short.textContent=layout.short;
+        copy.append(name,short);
+        button.append(diagram,copy);
+        $("layouts").append(button);
+    }
     for(const [key,theme] of Object.entries(THEMES)) {
         const button=makeButton("","theme",key,"swatch");
         const color=document.createElement("span");
@@ -1425,6 +1839,10 @@ function initEvents() {
         if(d.tab) setTab(d.tab);
         if(d.theme) {
             state.theme=d.theme;
+            update();
+        }
+        if(d.layout&&Object.hasOwn(LAYOUTS,d.layout)) {
+            state.layout=d.layout;
             update();
         }
         if(d.month) selectMode("month",Number(d.month));
@@ -1537,7 +1955,7 @@ function initEvents() {
         try {
             if(file.size>100*1024*1024) throw new Error("ไฟล์มีขนาดเกิน 100 MB");
             const data=JSON.parse(await file.text());
-            if(data.format!=="KCS"||data.version!==1) throw new Error("ไม่ใช่โปรเจกต์ KCS V1.0");
+            if(data.format!=="KCS"||data.version!==1) throw new Error("ไม่ใช่โปรเจกต์ KCS ที่รองรับ");
             const next=validated(data);
             if(!confirm("เปิดโปรเจกต์นี้แทนงานปัจจุบันหรือไม่?")) return;
             state=next;
