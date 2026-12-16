@@ -298,7 +298,7 @@ header {
     color:var(--ink);
     text-align:left;
 }
-.layout-choice:last-child { grid-column:auto; }
+.layout-choice:last-child { grid-column:1/-1; }
 .layout-choice.active {
     border-color:var(--purple);
     background:#f7f1ff;
@@ -357,6 +357,22 @@ header {
 .diagram-full .mini-photo { left:0; top:0; right:0; bottom:0; border-radius:0; opacity:.55; }
 .diagram-full .mini-title { left:4px; right:4px; top:3px; height:5px; background:#f8f0ff; }
 .diagram-full .mini-cal { top:18px; left:3px; right:3px; bottom:3px; opacity:.80; }
+.diagram-right .mini-photo { top:3px; right:3px; width:9px; height:22px; }
+.diagram-right .mini-title { top:27px; right:3px; width:9px; height:17px; }
+.diagram-right .mini-cal { top:3px; left:3px; right:15px; bottom:3px; }
+.diagram-center .mini-cal { top:3px; left:3px; right:3px; bottom:3px; }
+.diagram-center .mini-photo { z-index:1; top:3px; bottom:3px; width:10px; left:13px; border:1px solid #fff; }
+.diagram-center .mini-title { z-index:2; top:32px; left:14px; width:8px; height:8px; }
+.diagram-quarter .mini-title { top:3px; left:3px; right:3px; height:5px; }
+.diagram-quarter .mini-cal { left:3px; top:11px; right:3px; bottom:3px; background:linear-gradient(90deg,transparent 46%,#a482d2 46% 54%,transparent 54%),linear-gradient(0deg,transparent 46%,#a482d2 46% 54%,transparent 54%),repeating-linear-gradient(0deg,#f8f4ff 0 3px,#d8cbea 3px 4px); }
+.diagram-quarter .mini-photo { display:none; }
+.diagram-planner .mini-title { top:3px; left:3px; right:3px; height:6px; }
+.diagram-planner .mini-cal { left:3px; top:12px; right:3px; bottom:14px; }
+.diagram-planner .mini-photo { left:3px; right:3px; bottom:3px; height:8px; background:repeating-linear-gradient(0deg,#fff 0 2px,#ae96cd 2px 3px); border:1px solid #d8cbea; }
+.diagram-collage .mini-title { top:3px; left:3px; right:3px; height:5px; }
+.diagram-collage .mini-photo { left:3px; right:3px; top:10px; height:13px; background:linear-gradient(90deg,#bd92df 0 27%,#fff 27% 31%,#8967c5 31% 69%,#fff 69% 73%,#dcb4df 73%); }
+.diagram-collage .mini-cal { top:26px; left:3px; right:3px; bottom:3px; }
+
 .bg-flow { display:grid; gap:12px; }
 .bg-thumb { width:100%; height:104px; object-fit:cover; border-radius:10px; border:1px solid var(--border); }
 .bg-range { display:grid; gap:4px; }
@@ -481,7 +497,7 @@ header {
         <div class="brand-logo" aria-hidden="true"><span>31</span></div>
         <div>
             <h1>Krunid Calendar Studio</h1>
-            <p> KCS · สตูดิโอออกแบบปฏิทิน V1.2</p>
+            <p> KCS · สตูดิโอออกแบบปฏิทิน V1.3</p>
         </div>
     </div>
     <div class="top-actions">
@@ -672,7 +688,7 @@ header {
                         <button class="btn" id="bgReset">คืนค่าพื้นหลังส่วนกลาง</button>
                         <button class="btn danger" id="bgClearAll">ล้างพื้นหลังทุกหน้า</button>
                     </div>
-                    <p class="hint">เลือกแบบ “ภาพเต็มแผ่น” ในเมนูตั้งค่าเพื่อให้พื้นหลังโดดเด่นที่สุด พื้นหลังใช้ร่วมกับรูปแบบเดิมทั้ง 5 แบบได้ด้วย</p>
+                    <p class="hint">เลือกแบบ “ภาพเต็มแผ่น” ในเมนูตั้งค่าเพื่อให้พื้นหลังโดดเด่นที่สุด พื้นหลังใช้ร่วมกับรูปแบบจัดวางทั้ง 11 แบบได้</p>
                 </div>
             </section>
             <section class="controls" id="tab-holidays" hidden>
@@ -768,7 +784,12 @@ const LAYOUTS = {
     side: { name:"ภาพด้านซ้าย", short:"ภาพข้างตาราง", description:"แถบภาพบุคคลและข้อความแนวตั้งด้านซ้าย ส่วนด้านขวาเป็นตารางวันที่" },
     gallery: { name:"แกลเลอรี", short:"ภาพประจำเดือนเด่น", description:"ทั้งปีแยกภาพเป็นแกลเลอรี 12 การ์ด ส่วนรายเดือนย้ายภาพเด่นไปด้านล่างตาราง" },
     minimal: { name:"มินิมอล", short:"เน้นวันที่ขนาดใหญ่", description:"หัวปฏิทินกะทัดรัดและภาพขนาดเล็ก เพิ่มพื้นที่สำหรับตัวเลขวันที่ อ่านง่าย" },
-    full: { name:"ภาพเต็มแผ่น", short:"ภาพอยู่หลังปฏิทิน", description:"ใช้ภาพพื้นหลังเต็มหน้ากระดาษ เว้นพื้นที่แสดงภาพด้านบน วางหัวเรื่องและตารางแบบโปร่งใส เลือกภาพได้ในเมนูพื้นหลัง" }
+    full: { name:"ภาพเต็มแผ่น", short:"ภาพอยู่หลังปฏิทิน", description:"ใช้ภาพพื้นหลังเต็มหน้ากระดาษ เว้นพื้นที่แสดงภาพด้านบน วางหัวเรื่องและตารางแบบโปร่งใส เลือกภาพได้ในเมนูพื้นหลัง" },
+    right: { name:"ภาพด้านขวา", short:"ตารางซ้าย ภาพขวา", description:"ตารางวันที่อยู่ด้านซ้าย ภาพบุคคลและข้อความอยู่ด้านขวา เหมาะทั้งแนวตั้งและแนวนอน" },
+    center: { name:"ภาพกึ่งกลาง", short:"ภาพคั่นหมู่วันที่", description:"ทั้งปีแยกเดือนมกราคม–มิถุนายน และกรกฎาคม–ธันวาคมล้อมภาพกลาง รายเดือนแบ่งช่วงสัปดาห์ล้อมภาพหลัก" },
+    quarter: { name:"แบ่งไตรมาส", short:"กลุ่มละ 3 เดือน", description:"ทั้งปีแบ่งเป็น 4 ไตรมาสพร้อมหัวกลุ่มชัดเจน รายเดือนแสดงไตรมาสและแยกสัปดาห์เป็นแถว" },
+    planner: { name:"สมุดแพลนเนอร์", short:"วันที่และพื้นที่จด", description:"ทั้งปีใช้การ์ดเดือนทรงแนวนอนที่อ่านง่าย รายเดือนมีตารางวันที่และช่องบรรทัดสำหรับจดบันทึกหลังพิมพ์" },
+    collage: { name:"คอลลาจหลายภาพ", short:"ภาพหลายช่องในปก", description:"ทั้งปีใช้ภาพปกคู่ภาพเดือนมกราคมและธันวาคมเป็นแถบคอลลาจ รายเดือนใช้ภาพปกคู่ภาพประจำเดือน โดยรักษาสัดส่วนภาพ" }
 };
 const EXAMPLE_HOLIDAYS = [
     {m:1,d:1,n:"วันขึ้นปีใหม่"},{m:4,d:6,n:"วันจักรี"},{m:4,d:13,n:"วันสงกรานต์"},
@@ -779,7 +800,7 @@ const EXAMPLE_HOLIDAYS = [
     {m:12,d:10,n:"วันรัฐธรรมนูญ"},{m:12,d:31,n:"วันสิ้นปี"}
 ];
 /* -------------------------------------------------------
-   KCS V1.2 — ภาพพื้นหลังอิสระและพื้นหลังรายหน้า
+   KCS V1.3 — ภาพพื้นหลังอิสระและพื้นหลังรายหน้า
    ส่วนกลางเป็นค่าเริ่มต้น; ค่ารายหน้าจะแทนค่ากลางเมื่อกำหนดไว้
 ------------------------------------------------------- */
 const BG_TYPES = {
@@ -1621,7 +1642,7 @@ function drawMonthlyGrid(ctx,s,m,gx,gy,gw,gh) {
 }
 
 /* -------------------------------------------------------
-   KCS V1.2 — ตัวเลือกการจัดวางปฏิทิน 5 รูปแบบ
+   KCS V1.3 — ตัวเลือกการจัดวางปฏิทิน 11 รูปแบบ
    ใช้ข้อมูลวันที่ชุดเดียวกันสำหรับ Preview, PNG, ZIP และ Print
 ------------------------------------------------------- */
 function layoutKey(s) {
@@ -1904,12 +1925,304 @@ function drawNewMonthLayout(ctx,s,images,w,h,m,kind) {
     if(footer) label(ctx,footer,w/2,h-margin-footerH*.33,landscape?11:14,t.title,400,"center",areaW);
 }
 
+/* -------------------------------------------------------
+   KCS V1.3 — 5 รูปแบบเสริม
+   ใช้ชุดวันที่, ภาพ, วันสำคัญ, พื้นหลัง, และหมวดส่งออกชุดเดิม
+------------------------------------------------------- */
+const MORE_LAYOUTS=["right","center","quarter","planner","collage"];
+
+function newPagePlan(s,w,h,m=null) {
+    const landscape=w>h*1.04;
+    const margin=m===null?(landscape?20:25):(landscape?23:30);
+    const gap=landscape?9:12;
+    const areaW=w-margin*2;
+    const footerH=h*(m===null?.044:.052);
+    const footY=h-margin-footerH;
+    const holidays=m===null?annualHolidayPlan(s,w,h):monthlyHolidayPlan(s,m,landscape);
+    const end=footY-(holidays.height?holidays.height+gap:0);
+    return {landscape,margin,gap,areaW,footerH,footY,holidays,end};
+}
+function drawNewPageFooter(ctx,s,w,h,m,p) {
+    const t=THEMES[s.theme];
+    if(m===null) drawAnnualHolidayBand(ctx,s,p.holidays,p.margin,p.footY-p.holidays.height,p.areaW);
+    else drawMonthlyHolidayBand(ctx,s,m,p.holidays,p.margin,p.footY-p.holidays.height,p.areaW);
+    const footer=[s.subtitle,s.credit].filter(Boolean).join("  •  ");
+    if(footer) {
+        // White backing keeps footer text legible over an uploaded full-page picture.
+        if(backgroundPanelAlpha.has(ctx)) box(ctx,p.margin,p.footY+3,p.areaW,p.footerH-3,6,"#fff",null);
+        label(ctx,footer,w/2,h-p.margin-p.footerH*.35,p.landscape?11:14,t.title,400,"center",p.areaW-10);
+    }
+}
+function drawRegularMonths(ctx,s,images,x,y,w,h,first,count,cols,gap) {
+    const rows=Math.ceil(count/cols);
+    const cw=(w-gap*(cols-1))/cols;
+    const ch=(h-gap*(rows-1))/rows;
+    for(let i=0;i<count;i++) {
+        const m=first+i;
+        drawYearMonth(ctx,s,m,images[m],x+(i%cols)*(cw+gap),y+Math.floor(i/cols)*(ch+gap),cw,ch);
+    }
+}
+function drawHorizontalMonth(ctx,s,m,img,x,y,w,h) {
+    const color=monthColor(s,m);
+    const t=THEMES[s.theme];
+    const infoW=Math.min(w*.29,Math.max(72,w*.25));
+    const inset=4;
+    box(ctx,x,y,w,h,8,"#fff","#ded8e4",1.1);
+    box(ctx,x+inset,y+inset,infoW-inset,h-inset*2,6,s.lowInk?"#fff":color,s.lowInk?"#ddd5df":null);
+    const inner=infoW-inset;
+    const fg=s.lowInk?color:"#fff";
+    const photoH=img?Math.min(h*.48,inner*1.10):0;
+    if(img) containPhoto(ctx,img,x+inset+3,y+inset+3,inner-6,photoH-2,5,s.lowInk?"#fff":color,!s.lowInk);
+    const textTop=y+inset+photoH;
+    const textH=h-inset*2-photoH;
+    const cx=x+inset+inner/2;
+    label(ctx,monthName(m,s),cx,textTop+textH*(s.language==="both"?.28:.48),Math.min(inner*.20,textH*.34),fg,700,"center",inner-7);
+    if(s.language==="both") label(ctx,MONTH_EN[m-1],cx,textTop+textH*.60,Math.min(inner*.12,textH*.21),fg,400,"center",inner-7);
+    // Year is shown in the page heading, and here on the small month card.
+    label(ctx,num(s.language==="en"?s.year-543:s.year,s),cx,textTop+textH*.83,Math.min(inner*.13,textH*.16),fg,400,"center",inner-7);
+    drawSmallDateGrid(ctx,s,m,x+infoW+9,y+5,w-infoW-14,h-10);
+}
+function drawHorizontalMonths(ctx,s,images,x,y,w,h,first,count,cols,gap) {
+    const rows=Math.ceil(count/cols);
+    const cw=(w-gap*(cols-1))/cols;
+    const ch=(h-gap*(rows-1))/rows;
+    for(let i=0;i<count;i++) {
+        const m=first+i;
+        drawHorizontalMonth(ctx,s,m,images[m],x+(i%cols)*(cw+gap),y+Math.floor(i/cols)*(ch+gap),cw,ch);
+    }
+}
+function quarterText(s,q) {
+    const start=(q-1)*3;
+    const first=s.language==="en"?MONTH_EN[start].slice(0,3):MONTH_SHORT[start];
+    const last=s.language==="en"?MONTH_EN[start+2].slice(0,3):MONTH_SHORT[start+2];
+    return (s.language==="en"?"Quarter ":"ไตรมาส ")+num(q,s)+"  ·  "+first+" – "+last;
+}
+function drawQuarterYear(ctx,s,images,w,h,p) {
+    const t=THEMES[s.theme];
+    const headerH=h*.105;
+    drawCompactHeader(ctx,s,null,images.cover,p.margin,p.margin,p.areaW,headerH,true);
+    const gy=p.margin+headerH+p.gap;
+    const gap=p.gap;
+    const groupW=(p.areaW-gap)/2;
+    const groupH=(p.end-gy-gap)/2;
+    for(let i=0;i<4;i++) {
+        const q=i+1;
+        const x=p.margin+i%2*(groupW+gap);
+        const y=gy+Math.floor(i/2)*(groupH+gap);
+        const first=i*3+1;
+        const color=monthColor(s,first);
+        box(ctx,x,y,groupW,groupH,12,"#fff",s.lowInk?"#d8d4dc":color,1.4);
+        const inset=7;
+        const titleH=Math.min(38,groupH*.105);
+        box(ctx,x+inset,y+inset,groupW-inset*2,titleH,6,s.lowInk?"#f6f4f6":color,null);
+        label(ctx,quarterText(s,q),x+groupW/2,y+inset+titleH/2,Math.min(titleH*.56,groupW*.065),s.lowInk?t.title:"#fff",700,"center",groupW-20);
+        const top=y+inset+titleH+5;
+        const iw=groupW-inset*2;
+        const ih=groupH-titleH-inset*2-5;
+        if(p.landscape) drawRegularMonths(ctx,s,images,x+inset,top,iw,ih,first,3,3,5);
+        else drawHorizontalMonths(ctx,s,images,x+inset,top,iw,ih,first,3,1,4);
+    }
+}
+function activeWeeks(s,m) {
+    const dates=calendar(s.year,m,s.start);
+    let last=dates.length-1;
+    while(last>=0&&!dates[last]) last--;
+    return Math.max(1,Math.ceil((last+1)/7));
+}
+function drawWeekSegment(ctx,s,m,x,y,w,h,startWeek,count,spaced=false) {
+    // Keep actual first weekday and every date; only arrange week rows into separate blocks.
+    const color=monthColor(s,m);
+    const t=THEMES[s.theme];
+    const dates=calendar(s.year,m,s.start);
+    const rowGap=spaced?Math.min(6,h*.012):1.5;
+    const rowH=(h-rowGap*count)/(count+1);
+    const cw=w/7;
+    box(ctx,x,y,w,h,10,"#fff","#d8cfdc",1.4);
+    for(let c=0;c<7;c++) {
+        const dow=(c+s.start)%7;
+        const name=s.language==="en"?DAY_EN[dow]:DAY_TH[dow]+".";
+        box(ctx,x+c*cw+1,y+1,cw-2,rowH-2,6,s.lowInk?"#f4f3f5":color,null);
+        label(ctx,name,x+(c+.5)*cw,y+rowH/2,Math.min(cw*.34,rowH*.52),s.lowInk?color:"#fff",700,"center",cw-6);
+    }
+    for(let r=0;r<count;r++) {
+        const yy=y+rowH+rowGap+r*(rowH+rowGap);
+        for(let c=0;c<7;c++) {
+            const day=dates[(startWeek+r)*7+c];
+            const dow=(c+s.start)%7;
+            const xx=x+c*cw;
+            const holiday=day?holidayFor(s,m,day):[];
+            const fill=s.lowInk?"#fff":holiday.length?"#fff0ee":spaced?(r%2?"#f8f5fb":"#fff"):"#fff";
+            box(ctx,xx+1,yy+1,cw-2,rowH-2,spaced?6:3,fill,"#e4dce8",.8);
+            if(!day) continue;
+            label(ctx,num(day,s),xx+cw/2,yy+rowH*(holiday.length?.38:.52),Math.min(cw*.41,rowH*.55),dow===0||holiday.length?"#c12e42":dow===6?"#53618e":"#292538",700);
+            if(holiday.length) cutText(ctx,holiday[0].n,xx+cw/2,yy+rowH*.81,Math.min(cw*.11,rowH*.18),"#a03849",400,"center",cw-7);
+        }
+    }
+}
+function drawMemoPanel(ctx,s,x,y,w,h) {
+    const t=THEMES[s.theme];
+    box(ctx,x,y,w,h,11,"#fff",s.lowInk?"#ddd8df":t.accent,1.3);
+    const labelText=s.language==="en"?"Notes":s.language==="both"?"บันทึก / Notes":"บันทึก";
+    const font=Math.min(21,h*.115,w*.10);
+    label(ctx,labelText,x+12,y+Math.min(23,h*.16),font,t.title,700,"left",w-23);
+    const lineTop=y+Math.max(font*1.8,31);
+    const spacing=Math.max(23,Math.min(37,h*.13));
+    ctx.strokeStyle="#cfc6d6";
+    ctx.lineWidth=.9;
+    for(let yy=lineTop;yy<y+h-10;yy+=spacing) {
+        ctx.beginPath();
+        ctx.moveTo(x+12,yy);
+        ctx.lineTo(x+w-12,yy);
+        ctx.stroke();
+    }
+}
+function drawCollageStrip(ctx,s,items,x,y,w,h) {
+    // Images are kept at their original aspect ratios, with a colored matte behind each.
+    const imgs=items.filter(item=>item.image);
+    if(!imgs.length) return;
+    const t=THEMES[s.theme];
+    const pad=6;
+    const gap=8;
+    const total=imgs.reduce((sum,item)=>sum+item.weight,0);
+    const adjustedW=w-pad*2-gap*(imgs.length-1);
+    box(ctx,x,y,w,h,13,s.lowInk?"#fff":"#f7f2fb",t.accent,1.5);
+    let xx=x+pad;
+    for(const item of imgs) {
+        const iw=adjustedW*item.weight/total;
+        containPhoto(ctx,item.image,xx,y+pad,iw,h-pad*2,8,s.lowInk?"#fff":item.color,!s.lowInk);
+        xx+=iw+gap;
+    }
+}
+function drawFiveYear(ctx,s,images,w,h,kind) {
+    const t=THEMES[s.theme];
+    const p=newPagePlan(s,w,h,null);
+    const x=p.margin,y=p.margin,areaW=p.areaW,gap=p.gap;
+    if(kind==="right") {
+        const panelW=areaW*(p.landscape?.25:.245);
+        const dateW=areaW-panelW-gap;
+        drawRegularMonths(ctx,s,images,x,y,dateW,p.end-y,1,12,p.landscape?4:3,gap);
+        drawSidePanel(ctx,s,null,images.cover,x+dateW+gap,y,panelW,p.end-y);
+    } else if(kind==="center") {
+        const panelW=areaW*(p.landscape?.21:.245);
+        const sideW=(areaW-panelW-gap*2)/2;
+        const panelX=x+sideW+gap;
+        if(p.landscape) {
+            drawRegularMonths(ctx,s,images,x,y,sideW,p.end-y,1,6,2,gap);
+            drawRegularMonths(ctx,s,images,panelX+panelW+gap,y,sideW,p.end-y,7,6,2,gap);
+        } else {
+            drawHorizontalMonths(ctx,s,images,x,y,sideW,p.end-y,1,6,1,gap);
+            drawHorizontalMonths(ctx,s,images,panelX+panelW+gap,y,sideW,p.end-y,7,6,1,gap);
+        }
+        drawSidePanel(ctx,s,null,images.cover,panelX,y,panelW,p.end-y);
+    } else if(kind==="quarter") {
+        drawQuarterYear(ctx,s,images,w,h,p);
+    } else if(kind==="planner") {
+        const headH=h*.105;
+        drawCompactHeader(ctx,s,null,images.cover,x,y,areaW,headH,true);
+        const gy=y+headH+gap;
+        drawHorizontalMonths(ctx,s,images,x,gy,areaW,p.end-gy,1,12,p.landscape?3:2,gap);
+    } else if(kind==="collage") {
+        const headH=h*.105;
+        drawCompactHeader(ctx,s,null,null,x,y,areaW,headH,false);
+        let gy=y+headH+gap;
+        const sources=[
+            {image:images[1],weight:1,color:monthColor(s,1)},
+            {image:images.cover,weight:1.75,color:t.primary},
+            {image:images[12],weight:1,color:monthColor(s,12)}
+        ];
+        if(sources.some(item=>item.image)) {
+            const stripH=h*(p.landscape?.13:.17);
+            drawCollageStrip(ctx,s,sources,x,gy,areaW,stripH);
+            gy+=stripH+gap;
+        }
+        drawRegularMonths(ctx,s,images,x,gy,areaW,p.end-gy,1,12,p.landscape?6:4,gap);
+    }
+    drawNewPageFooter(ctx,s,w,h,null,p);
+}
+function drawFiveMonth(ctx,s,images,w,h,m,kind) {
+    const t=THEMES[s.theme];
+    const p=newPagePlan(s,w,h,m);
+    const x=p.margin,y=p.margin,areaW=p.areaW,gap=p.gap;
+    const color=monthColor(s,m);
+    const img=images[m];
+    if(kind==="right") {
+        const panelW=areaW*(p.landscape?.31:.32);
+        const dateW=areaW-panelW-gap;
+        drawMonthlyGrid(ctx,s,m,x,y,dateW,p.end-y);
+        drawSidePanel(ctx,s,m,img,x+dateW+gap,y,panelW,p.end-y);
+    } else if(kind==="center") {
+        const headerH=h*.10;
+        drawCompactHeader(ctx,s,m,null,x,y,areaW,headerH,true);
+        const gy=y+headerH+gap;
+        const totalH=p.end-gy;
+        const weeks=activeWeeks(s,m);
+        const a=Math.ceil(weeks/2);
+        const b=weeks-a;
+        if(p.landscape) {
+            const panelW=img?areaW*.27:0;
+            const sideW=(areaW-panelW-gap*(img?2:1))/2;
+            drawWeekSegment(ctx,s,m,x,gy,sideW,totalH,0,a,false);
+            if(img) containPhoto(ctx,img,x+sideW+gap,gy,panelW,totalH,12,s.lowInk?"#fff":color,!s.lowInk);
+            drawWeekSegment(ctx,s,m,x+sideW+gap+(img?panelW+gap:0),gy,sideW,totalH,a,b,false);
+        } else {
+            const photoH=img?Math.min(totalH*.30,h*.19):0;
+            const dateH=totalH-photoH-gap*(img?2:1);
+            const firstH=dateH*(a+1)/(a+b+2);
+            const secondH=dateH-firstH;
+            drawWeekSegment(ctx,s,m,x,gy,areaW,firstH,0,a,false);
+            if(img) containPhoto(ctx,img,x,gy+firstH+gap,areaW,photoH,11,s.lowInk?"#fff":color,!s.lowInk);
+            drawWeekSegment(ctx,s,m,x,gy+firstH+gap+(img?photoH+gap:0),areaW,secondH,a,b,false);
+        }
+    } else if(kind==="quarter") {
+        const headH=h*.14;
+        drawCompactHeader(ctx,s,m,img,x,y,areaW,headH,false);
+        const quarterY=y+headH+gap;
+        const quarterH=Math.min(h*.054,44);
+        box(ctx,x,quarterY,areaW,quarterH,8,s.lowInk?"#fff":"#f5eff9",t.accent,1);
+        label(ctx,quarterText(s,Math.ceil(m/3)),x+areaW/2,quarterY+quarterH/2,Math.min(quarterH*.54,23),t.title,700,"center",areaW-12);
+        const gy=quarterY+quarterH+gap;
+        drawWeekSegment(ctx,s,m,x,gy,areaW,p.end-gy,0,activeWeeks(s,m),true);
+    } else if(kind==="planner") {
+        const headH=h*.13;
+        drawCompactHeader(ctx,s,m,img,x,y,areaW,headH,true);
+        const gy=y+headH+gap;
+        const gh=p.end-gy;
+        if(p.landscape) {
+            const noteW=areaW*.28;
+            const gridW=areaW-noteW-gap;
+            drawMonthlyGrid(ctx,s,m,x,gy,gridW,gh);
+            drawMemoPanel(ctx,s,x+gridW+gap,gy,noteW,gh);
+        } else {
+            const noteH=gh*.24;
+            const gridH=gh-noteH-gap;
+            drawMonthlyGrid(ctx,s,m,x,gy,areaW,gridH);
+            drawMemoPanel(ctx,s,x,gy+gridH+gap,areaW,noteH);
+        }
+    } else if(kind==="collage") {
+        const headH=h*.102;
+        drawCompactHeader(ctx,s,m,null,x,y,areaW,headH,false);
+        let gy=y+headH+gap;
+        const sources=[
+            {image:images.cover,weight:.8,color:t.primary},
+            {image:img,weight:1.35,color}
+        ];
+        if(sources.some(item=>item.image)) {
+            const stripH=h*(p.landscape?.175:.235);
+            drawCollageStrip(ctx,s,sources,x,gy,areaW,stripH);
+            gy+=stripH+gap;
+        }
+        drawMonthlyGrid(ctx,s,m,x,gy,areaW,p.end-gy);
+    }
+    drawNewPageFooter(ctx,s,w,h,m,p);
+}
+
 async function draw(canvas,s,m=null,full=false) {
     const dimensions=paper(s,full);
     canvas.width=dimensions[0];
     canvas.height=dimensions[1];
     const images={};
-    const keys=m?[String(m)]:["cover",...Array.from({length:12},(_,i)=>String(i+1))];
+    const kind=layoutKey(s);
+    const keys=m?(kind==="collage"?["cover",String(m)]:[String(m)]):["cover",...Array.from({length:12},(_,i)=>String(i+1))];
     await Promise.all(keys.map(async key=>{
         images[key]=await getImage(s.images[key]);
     }));
@@ -1930,14 +2243,15 @@ async function draw(canvas,s,m=null,full=false) {
     ctx.lineWidth=1.5;
     rounded(ctx,9,9,logicalW-18,h-18,11);
     ctx.stroke();
-    const kind=layoutKey(s);
     if(m) {
         if(kind==="classic") drawMonthly(ctx,s,images,logicalW,h,m);
         else if(kind==="full") drawBackgroundMonth(ctx,s,images,logicalW,h,m);
+        else if(MORE_LAYOUTS.includes(kind)) drawFiveMonth(ctx,s,images,logicalW,h,m,kind);
         else drawNewMonthLayout(ctx,s,images,logicalW,h,m,kind);
     } else {
         if(kind==="classic") drawYear(ctx,s,images,logicalW,h);
         else if(kind==="full") drawBackgroundYear(ctx,s,images,logicalW,h);
+        else if(MORE_LAYOUTS.includes(kind)) drawFiveYear(ctx,s,images,logicalW,h,kind);
         else drawNewYearLayout(ctx,s,images,logicalW,h,kind);
     }
 }
@@ -2104,7 +2418,7 @@ async function fileImage(file) {
 }
 function buildPrompt() {
     const target=state.mode==="year"?"ภาพปกและภาพบุคคล 12 เดือน":"ภาพประจำเดือน "+MONTH_TH[state.month-1];
-    return "MASTER PROMPT — KCS V1.2\nสร้าง "+target+" สำหรับปฏิทิน พ.ศ. "+state.year+" (ค.ศ. "+(state.year-543)+")\n"+
+    return "MASTER PROMPT — KCS V1.3\nสร้าง "+target+" สำหรับปฏิทิน พ.ศ. "+state.year+" (ค.ศ. "+(state.year-543)+")\n"+
         "ธีม: "+THEMES[state.theme].name+"\n"+
         "รูปแบบจัดวาง: "+LAYOUTS[layoutKey(state)].name+" — "+LAYOUTS[layoutKey(state)].description+"\n"+
         "พื้นหลัง: "+BG_TYPES[backgroundFor(state,state.mode==="month"?state.month:null).type]+"\n"+
